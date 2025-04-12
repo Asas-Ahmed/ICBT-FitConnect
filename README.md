@@ -1,6 +1,6 @@
-# 🏋️‍♂️ Gym Membership and Fitness Management System
+# 🏋️‍♂️ ICBT FitConnect – Gym Membership and Fitness Management System
 
-This project is a web-based system developed for the ICBT Kandy Campus gym. It aims to streamline gym operations including member registration, trainer assignments, workout plans, attendance tracking, and admin controls.
+ICBT FitConnect is a web-based system developed for the ICBT Kandy Campus Gym. This platform aims to streamline and digitize gym operations including member registration, trainer management, personalized workout plans, attendance tracking via QR codes, and administrative controls. It is designed with simplicity, modularity, and future scalability in mind.
 
 ---
 
