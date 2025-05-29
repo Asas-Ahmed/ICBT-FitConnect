@@ -1,0 +1,16 @@
+# Enable URL rewriting
+RewriteEngine On
+
+# Custom 404 Error Page
+ErrorDocument 404 http://localhost/ICBT-FitConnect/errors/404.php
+
+# Custom 500 Error Page
+ErrorDocument 500 http://localhost/ICBT-FitConnect/errors/500.php
+
+# Custom 503 Error Page
+ErrorDocument 503 http://localhost/ICBT-FitConnect/errors/maintenance.php
+
+<Files "error.log">
+    Order allow,deny
+    Deny from all
+</Files>

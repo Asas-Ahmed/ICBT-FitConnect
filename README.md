@@ -50,7 +50,7 @@ ICBT FitConnect is a web-based system developed for the ICBT Kandy Campus Gym. T
 2. Install XAMPP and run Apache + MySQL
 3. Import the `.sql` file in phpMyAdmin
 4. Place project folder inside `/htdocs/`
-5. Run the app via `http://localhost/project-name/`
+5. Run the app via `http://localhost/ICBT-FitConnect/`
 
 ---
 
