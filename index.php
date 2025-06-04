@@ -12,9 +12,21 @@ $isLoggedIn = isset($_SESSION['username']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="assets/css/theme.css">
     <link rel="stylesheet" href="assets/css/index.css">
+    <link rel="stylesheet" href="assets/css/loader.css">
     <title>Home | ICBT FitConnect</title>
 </head>
 <body>
-    <h1 style="color:blue; text-align:center; margin-top: 25%;">Under Development!</h1>
+    <?php include('includes/loader.php'); ?>
+    <?php include('includes/header.php'); ?>
+    <?php include('includes/navbar.php'); ?>
+
+    <main>
+    <h1>Welcome to Our Gym System</h1>
+    <p>This is the homepage for ICBT FitConnect.</p>
+    </main>
+
+    <?php include('includes/footer.php'); ?>
+
+    <script src="assets/js/loader.js"></script>
 </body>
 </html>
