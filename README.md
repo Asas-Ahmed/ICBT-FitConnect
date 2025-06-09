@@ -38,6 +38,14 @@ ICBT FitConnect is a web-based system developed for the ICBT Kandy Campus Gym. T
 | Kavishka | Developer                 |
 ---
 
+## User Roles & Login
+| Role    |       Email       |   Password   |
+|---------|-------------------|--------------|
+| Admin   | asas@gmail.com    | #Abcdefg123  |
+| Trainer | alice@sample.com  | #Abcdefg456  |
+| Member  | bob@example.com   | #Abcdefg789  |
+---
+
 ## 📸 Screenshots
 
 > _Add screenshots of your UI here_
