@@ -10,8 +10,16 @@ html, body {
     scroll-behavior: smooth;
     font-family: 'Inter', sans-serif;
     background-color: #ffffff;
-    overflow-x: hidden;
-    overflow-y: hidden;
+}
+
+.page-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
 }
 
 /* --------------------------- */
@@ -25,6 +33,7 @@ html, body {
     --secondary-bg: #0f2231;
     --light-bg: #ffffff;
     --card-bg: #c6d4ef;
+    --primary-hover: #0b3e7d;
 
     --text-dark: #212121;
     --text-light: #ffffff;

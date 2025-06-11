@@ -1,19 +1,7 @@
 /* --------------------------- */
-/* General Styles */
-/* --------------------------- */
-
-/* Box sizing and reset */
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-/* --------------------------- */
 /* Loader Overlay */
 /* --------------------------- */
 
-/* Fullscreen overlay with centered loader */
 #loader-overlay {
     position: fixed;
     top: 0;
@@ -29,25 +17,22 @@
 }
 
 /* --------------------------- */
-/* Gym Loader Animation */
+/* Desktop Loader Styles */
 /* --------------------------- */
 
-/* Loader container with up-down animation */
-.gym-loader {
+.desktop-loader {
     display: flex;
     flex-direction: column;
     align-items: center;
     animation: liftDumbbell 1.8s infinite ease-in-out;
 }
 
-/* Dumbbell bar and plates container */
 .dumbbell {
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-/* Dumbbell plates with gradient and glow */
 .plate {
     width: 24px;
     height: 60px;
@@ -56,7 +41,6 @@
     box-shadow: 0 0 16px rgba(232, 38, 46, 0.6);
 }
 
-/* Dumbbell bar with inset shadow */
 .bar {
     width: 160px;
     height: 12px;
@@ -67,15 +51,70 @@
 }
 
 /* --------------------------- */
+/* Mobile Loader Styles */
+/* --------------------------- */
+
+.gym-loader-mobile {
+    display: none; /* hidden by default */
+    flex-direction: column;
+    align-items: center;
+    animation: liftDumbbellMobile 1.5s infinite ease-in-out;
+}
+
+.dumbbell-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.plate-mobile {
+    width: 16px;
+    height: 40px;
+    background: linear-gradient(135deg, #e8262e, #0e52a2);
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(232, 38, 46, 0.5);
+}
+
+.bar-mobile {
+    width: 100px;
+    height: 8px;
+    background-color: #ffffff;
+    margin: 0 6px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 4px rgba(14, 82, 162, 0.4);
+}
+
+/* --------------------------- */
 /* Animations */
 /* --------------------------- */
 
-/* Dumbbell lifting effect */
 @keyframes liftDumbbell {
     0%, 100% {
         transform: translateY(0);
     }
     50% {
         transform: translateY(-25px);
+    }
+}
+
+@keyframes liftDumbbellMobile {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-15px);
+    }
+}
+
+/* --------------------------- */
+/* Responsive Handling */
+/* --------------------------- */
+
+@media (max-width: 770px) {
+    .desktop-loader {
+        display: none;
+    }
+    .gym-loader-mobile {
+        display: flex;
     }
 }
