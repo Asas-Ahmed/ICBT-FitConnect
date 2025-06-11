@@ -110,7 +110,7 @@
 /* Responsive Handling */
 /* --------------------------- */
 
-@media (max-width: 770px) {
+@media (max-width: 920px) {
     .desktop-loader {
         display: none;
     }

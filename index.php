@@ -1,22 +1,3 @@
-<?php
-session_start(); // Start the session
-require_once 'config/db.php'; // Include database configuration
-
-// Check if the user is logged in
-$isLoggedIn = isset($_SESSION['username']);
-$currentPage = 'home';
-?>
-
-<?php include('includes/header.php'); ?>
-    <title>Home | ICBT FitConnect</title>
-</head>
-
-<body>
-    <?php include('includes/loader.php'); ?>
-    <div class="page-wrapper">
-
-        <!-- Navbar -->
-        <?php include('includes/navbar.php'); ?>
 
         <!-- Main content -->
         <main>
@@ -25,8 +6,8 @@ $currentPage = 'home';
                 <div class="overlay"></div>
                 <div class="banner-content">
                     <h1>Welcome to ICBT FitConnect</h1>
-                    <p>Stronger. Fitter. Together with FitConnect.</p>
-                    <a href="#services" class="btn-primary">Explore Our Services</a>
+                    <p>Development Home Page (Sitemap)</p>
+                    <a href="auth/register.php" class="btn-primary">Join Now</a>
                 </div>
             </section>
 
@@ -34,6 +15,7 @@ $currentPage = 'home';
             <div style="padding: 20px; background: #f9f9f9; border: 1px solid #ddd;">
                 <h3>Development Links</h3>
                 <ul>
+                    <li><a href="reindex.php">!REAL HOME PAGE!</a></li>
                     <li><strong>Admin</strong></li>
                     <ul>
                         <li><a href="admin/dashboard.php">Dashboard</a></li>
@@ -105,13 +87,3 @@ $currentPage = 'home';
                 </ul>
             </div>
         </main>
-
-        <!-- Your footer -->
-        <?php include('includes/footer.php'); ?>
-    </div>
-
-    <!-- Include scripts -->
-    <script src="assets/js/loader.js"></script>
-    <script src="assets/js/navbar.js"></script>
-</body>
-</html>

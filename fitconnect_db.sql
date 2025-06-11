@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jun 03, 2025 at 08:46 AM
+-- Generation Time: Jun 11, 2025 at 01:54 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -156,8 +156,19 @@ CREATE TABLE `users` (
   `role` enum('admin','trainer','member') NOT NULL,
   `profile_picture` varchar(255) DEFAULT NULL,
   `created_at` datetime DEFAULT current_timestamp(),
-  `status` enum('active','inactive') DEFAULT 'active'
+  `status` enum('active','inactive') DEFAULT 'active',
+  `reset_token` varchar(255) DEFAULT NULL,
+  `token_expiry` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `users`
+--
+
+INSERT INTO `users` (`user_id`, `name`, `email`, `phone_number`, `password`, `role`, `profile_picture`, `created_at`, `status`, `reset_token`, `token_expiry`) VALUES
+(1, 'Asas', 'asas@gmail.com', '0712345678', '$2y$10$1UTZUgmE8gWk450T.vcjuO7QLu8o/nsK59sK.6DQkmPP2YOJwWrMu', 'admin', NULL, '0000-00-00 00:00:00', 'active', 'ddc04d98395a6c87fdd90e432de3a872f9c37b669e9825ec628d1711db067214', '2025-06-09 16:11:22'),
+(2, 'Alice', 'alice@sample.com', '0771234567', '$2y$10$AvR1Lz2.Al0g3yQJiQN4su0NzJDX.maZOkgsKqDr3cWlo5BO9YNXO', 'trainer', NULL, '2025-06-09 15:42:37', 'active', NULL, NULL),
+(3, 'Bob', 'bob@example.com', '0812345678', '$2y$10$TzGWxrAYDi9xFo0fQMzbw.hCKAvQOZUNZFehwbXYFXHXevOaJLm1i', 'member', NULL, '2025-06-09 15:43:18', 'active', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -296,7 +307,7 @@ ALTER TABLE `report`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `workoutplan`

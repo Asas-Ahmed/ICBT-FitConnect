@@ -21,6 +21,8 @@
             <a class="nav-link <?php echo ($currentPage == 'home') ? 'active' : ''; ?>" href="<?php echo BASE_URL; ?>index.php">Home</a>
             <a class="nav-link <?php echo ($currentPage == 'about') ? 'active' : ''; ?>" href="<?php echo BASE_URL; ?>pages/about.php">About Us</a>
             <a class="nav-link <?php echo ($currentPage == 'contact') ? 'active' : ''; ?>" href="<?php echo BASE_URL; ?>pages/contact.php">Contact Us</a>
+            <a class="nav-link <?php echo ($currentPage == 'pricing') ? 'active' : ''; ?>" href="<?php echo BASE_URL; ?>pages/pricing.php">Pricing</a>
+            <a class="nav-link <?php echo ($currentPage == 'store') ? 'active' : ''; ?>" href="<?php echo BASE_URL; ?>pages/store.php">Store</a>
 
             <!-- More Dropdown -->
             <div class="dropdown">
@@ -30,9 +32,15 @@
                 <div class="dropdown-menu">
                     <a class="dropdown-item" href="<?php echo BASE_URL; ?>pages/faq.php">FAQs</a>
                     <a class="dropdown-item" href="<?php echo BASE_URL; ?>pages/contact.php#feedback">Feedback</a>
+                    <a class="dropdown-item" href="<?php echo BASE_URL; ?>pages/virtual-training.php">Virtual Training</a>
+                    <a class="dropdown-item" href="<?php echo BASE_URL; ?>pages/video-library.php">Video Library</a>
+                    <a class="dropdown-item" href="<?php echo BASE_URL; ?>pages/community.php">Community</a>
+                    <a class="dropdown-item" href="<?php echo BASE_URL; ?>pages/heatmap.php">Heatmap</a>
                     <a class="dropdown-item" href="<?php echo BASE_URL; ?>member/dashboard.php">Member Portal</a>
                     <a class="dropdown-item" href="<?php echo BASE_URL; ?>trainer/dashboard.php">Trainer Portal</a>
                     <a class="dropdown-item" href="<?php echo BASE_URL; ?>admin/dashboard.php">Admin Portal</a>
+                    <a class="dropdown-item" href="<?php echo BASE_URL; ?>policies/privacy-policy.php">Privacy Policy</a>
+                    <a class="dropdown-item" href="<?php echo BASE_URL; ?>policies/terms-conditions.php">Terms & Conditions</a>
                 </div>
             </div>
         </div>
