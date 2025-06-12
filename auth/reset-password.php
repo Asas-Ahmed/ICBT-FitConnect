@@ -1,6 +1,6 @@
 <?php
-session_start();
-require_once '../config/db.php';
+session_start(); // Start the session
+require_once '../config/db.php'; // Include database configuration
 
 // Debug log for development purposes
 // function log_debug($message) {
@@ -112,53 +112,84 @@ $conn->close();
 ?>
 
 <?php include('../includes/header.php'); ?>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
-<title>Reset Password | ICBT FitConnect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link href="../assets/css/forgot-password.css" rel="stylesheet">
+    <title>Reset Password | ICBT FitConnect</title>
 </head>
 
 <body>
-<?php include('../includes/loader.php'); ?>
-<?php include('../includes/navbar.php'); ?>
+    <?php include('../includes/loader.php'); ?>
 
-<main>
-    <!-- Reset Password Form -->
-    <div class="form-container">
-        <form action="reset-password.php" method="POST" class="reset-password-form">
-            <input type="hidden" name="token" value="<?php echo htmlspecialchars($token); ?>">
+    <!-- Navbar -->
+    <?php include('../includes/navbar.php'); ?>
 
-            <h2>Reset Password</h2>
+    <div class="page-wrapper">
+        <!-- Main content -->
+        <main>
+            <!-- Reset Password Form -->
+            <div class="form-container">
+                <form action="reset-password.php" method="POST" class="reset-password-form">
+                    <input type="hidden" name="token" value="<?php echo htmlspecialchars($token); ?>">
 
-            <?php if (empty($success) && empty($error) || !empty($error)) { ?>
-                <div class="form-group">
-                    <label>New Password:</label>
-                    <input type="password" name="password" required>
-                </div>
+                    <h2>Reset Password</h2>
 
-                <div class="form-group">
-                    <label>Confirm Password:</label>
-                    <input type="password" name="confirmPassword" required>
-                </div>
+                    <?php if (empty($success) && empty($error) || !empty($error)) { ?>
+                        <div class="form-group">
+                            <label>New Password:</label>
+                            <input type="password" name="password" required>
+                        </div>
 
-                <button type="submit" class="submit-btn">Reset Password</button>
-            <?php } ?>
+                        <div class="form-group">
+                            <label>Confirm Password:</label>
+                            <input type="password" name="confirmPassword" required>
+                        </div>
 
-            <?php if (!empty($error)): ?>
-                <div class="error-message"><?php echo $error; ?></div>
-            <?php endif; ?>
+                        <button type="submit" class="submit-btn">Reset Password</button>
+                    <?php } ?>
 
-            <?php if (!empty($success)): ?>
-                <div class="success-message"><?php echo $success; ?></div>
-            <?php endif; ?>
+                    <?php if (!empty($error)): ?>
+                        <div class="error-message"><?php echo $error; ?></div>
+                    <?php endif; ?>
 
-            <p>Back to <a href="login.php">Login</a></p>
-        </form>
+                    <?php if (!empty($success)): ?>
+                        <div class="success-message"><?php echo $success; ?></div>
+                    <?php endif; ?>
+
+                    <p>Back to <a href="login.php">Login</a></p>
+                </form>
+            </div>
+        </main>
+
+        <!-- Back to top button -->
+        <?php include('../includes/back-to-top.php'); ?>
     </div>
-</main>
 
-<?php include('../includes/footer.php'); ?>
+    <!-- Include scripts -->
+    <script src="../assets/js/loader.js"></script>
+    <script src="../assets/js/navbar.js"></script>
+    <script src="../assets/js/back-to-top.js"></script>
+    <script src="../assets/js/forgot-pass.js"></script>
 
-<!-- Include scripts -->
-<script src="../assets/js/loader.js"></script>
+    <!-- Lenis Smooth Scrolling -->
+    <script type="module">
+        import Lenis from 'https://unpkg.com/lenis@1.1.13/dist/lenis.mjs';
+
+        const lenis = new Lenis();
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+
+        requestAnimationFrame(raf);
+    </script>
+
+    <!-- Force Navbar to be scrolled on page load -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelector(".navbar")?.classList.add("scrolled");
+        });
+    </script>
 </body>
 </html>

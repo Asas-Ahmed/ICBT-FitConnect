@@ -17,7 +17,7 @@ $currentPage = 'home';
     <!-- Navbar -->
     <?php include('includes/navbar.php'); ?>
 
-    <div class="page-wrapper" id="scroll-wrapper">
+    <div class="page-wrapper">
         <!-- Main content -->
         <main>
             <!-- Banner Section -->

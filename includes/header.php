@@ -10,17 +10,17 @@
     <meta name="author" content="Team 03 - Batch 70B">
 
     <!-- Favicon -->
-    <link rel="icon" href="assets/images/favicon/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" href="assets/images/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="assets/images/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="assets/images/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/favicon/apple-touch-icon.png" />
+    <link rel="icon" href="<?php echo BASE_URL; ?>assets/images/favicon/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" href="<?php echo BASE_URL; ?>assets/images/favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="<?php echo BASE_URL; ?>assets/images/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="<?php echo BASE_URL; ?>assets/images/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="<?php echo BASE_URL; ?>assets/images/favicon/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="FitConnect" />
-    <link rel="manifest" href="assets/images/favicon/site.webmanifest" />
+    <link rel="manifest" href="<?php echo BASE_URL; ?>assets/images/favicon/site.webmanifest" />
 
     <!-- Open Graph for Social Media -->
     <meta property="og:title" content="ICBT FitConnect – Gym Management System" />
-    <meta property="og:image" content="assets/images/gym_banner.jpg" />
+    <meta property="og:image" content="<?php echo BASE_URL; ?>assets/images/gym_banner.jpg" />
     <meta property="og:description" content="Smart fitness and membership management system for ICBT Kandy Gym." />
     <meta property="og:url" content="http://localhost/ICBT-FitConnect/" />
 
