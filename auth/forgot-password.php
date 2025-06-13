@@ -49,42 +49,73 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 <?php include('../includes/header.php'); ?>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link href="../assets/css/forgot-password.css" rel="stylesheet">
     <title>Forgot Password | ICBT FitConnect</title>
 </head>
 
 <body>
     <?php include('../includes/loader.php'); ?>
+
+    <!-- Navbar -->
     <?php include('../includes/navbar.php'); ?>
 
-    <main>
-        <!-- Forgot Password form -->
-        <div class="form-container">
-            <form action="forgot-password.php" method="POST" class="forgot-password-form">
-                <h2>Forgot Password</h2>
+    <div class="page-wrapper">
+        <!-- Main content -->
+        <main>
+            <!-- Forgot Password form -->
+            <div class="form-container">
+                <form action="forgot-password.php" method="POST" class="forgot-password-form">
+                    <h2>Forgot Password</h2>
 
-                <div class="form-group">
-                    <input type="email" name="email" placeholder="Enter your registered email" required>
-                </div>
-                <button type="submit" class="submit-btn">Reset Password</button>
-                
-                <!-- Display error message if any -->
-                <?php if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($error)): ?>
-                    <div class="error-message"><?php echo $error; ?></div>
-                <?php endif; ?>
+                    <div class="form-group">
+                        <input type="email" name="email" placeholder="Enter your registered email" required>
+                    </div>
+                    <button type="submit" class="submit-btn">Reset Password</button>
+                    
+                    <!-- Display error message if any -->
+                    <?php if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($error)): ?>
+                        <div class="error-message"><?php echo $error; ?></div>
+                    <?php endif; ?>
 
-                <!-- Display success message-->
-                <?php if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($success)): ?>
-                    <div class="success-message"><?php echo $success; ?></div>
-                <?php endif; ?>
+                    <!-- Display success message-->
+                    <?php if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($success)): ?>
+                        <div class="success-message"><?php echo $success; ?></div>
+                    <?php endif; ?>
 
-                <p>Remembered your password? <a href="login.php">Login</a></p>
-            </form>
-        </div>
-    </main>
+                    <p>Remembered your password? <a href="login.php">Login</a></p>
+                </form>
+            </div>
+        </main>
 
-    <?php include('../includes/footer.php'); ?>
+        <!-- Back to top button -->
+        <?php include('../includes/back-to-top.php'); ?>
+    </div>
 
     <!-- Include scripts -->
     <script src="../assets/js/loader.js"></script>
+    <script src="../assets/js/navbar.js"></script>
+    <script src="../assets/js/back-to-top.js"></script>
+    <script src="../assets/js/forgot-pass.js"></script>
+
+    <!-- Lenis Smooth Scrolling -->
+    <script type="module">
+        import Lenis from 'https://unpkg.com/lenis@1.1.13/dist/lenis.mjs';
+
+        const lenis = new Lenis();
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+
+        requestAnimationFrame(raf);
+    </script>
+
+    <!-- Force Navbar to be scrolled on page load -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelector(".navbar")?.classList.add("scrolled");
+        });
+    </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 <?php
 session_start(); // Start the session
-require_once '../config/db.php'; // Include database configuration & start session
+require_once '../config/db.php'; // Include database configuration
 
 // If logged in, redirect to the appropriate dashboard
 if (isset($_SESSION['user_id'])) {
@@ -100,53 +100,82 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 <body>
     <?php include('../includes/loader.php'); ?>
+
+    <!-- Navbar -->
     <?php include('../includes/navbar.php'); ?>
 
-    <main>
-        <div class="container">
-            <!-- Registration form -->
-            <div class="form-container">
-                <form action="register.php" method="POST" class="register-form">
-                    <h2>Sign Up</h2>
+    <div class="page-wrapper">
+        <!-- Main content -->
+        <main>
+            <div class="container">
+                <!-- Registration form -->
+                <div class="form-container">
+                    <form action="register.php" method="POST" class="register-form">
+                        <h2>Sign Up</h2>
 
-                    <div class="form-group">
-                        <input type="text" name="name" placeholder="Full Name" required>
-                    </div>
-                    <div class="form-group">
-                        <input type="email" name="email" placeholder="Email Address" required>
-                    </div>
-                    <div class="form-group">
-                        <input type="password" name="password" placeholder="Password" required>
-                    </div>
-                    <div class="form-group">
-                        <input type="password" name="confirmPassword" placeholder="Confirm Password" required>
-                    </div>
-                    <div class="form-group">
-                        <input type="text" name="phoneNumber" placeholder="Contact Number" required>
-                    </div>
-                    <button type="submit" class="submit-btn">Register</button>
-                    
-                    <!-- Display error message if any -->
-                    <?php if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($error)): ?>
-                    <div class="error-message"><?php echo $error; ?>
-                    </div>
-                    <?php endif; ?>
-                
-                    <!-- Display success message-->
-                    <?php if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($success)): ?>
-                        <div class="success-message"><?php echo $success; ?>
+                        <div class="form-group">
+                            <input type="text" name="name" placeholder="Full Name" required>
                         </div>
-                    <?php endif; ?>
+                        <div class="form-group">
+                            <input type="email" name="email" placeholder="Email Address" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="password" name="password" placeholder="Password" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="password" name="confirmPassword" placeholder="Confirm Password" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" name="phoneNumber" placeholder="Contact Number" required>
+                        </div>
+                        <button type="submit" class="submit-btn">Register</button>
+                        
+                        <!-- Display error message if any -->
+                        <?php if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($error)): ?>
+                        <div class="error-message"><?php echo $error; ?>
+                        </div>
+                        <?php endif; ?>
+                    
+                        <!-- Display success message-->
+                        <?php if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($success)): ?>
+                            <div class="success-message"><?php echo $success; ?>
+                            </div>
+                        <?php endif; ?>
 
-                    <p>Already have an account? <a href="login.php">Login</a></p>
-                </form>
+                        <p>Already have an account? <a href="login.php">Login</a></p>
+                    </form>
+                </div>
             </div>
-        </div>
-    </main>
+        </main>
 
-    <?php include('../includes/footer.php'); ?>
+        <!-- Back to top button -->
+        <?php include('../includes/back-to-top.php'); ?>
+    </div>
 
     <!-- Include scripts -->
     <script src="../assets/js/loader.js"></script>
+    <script src="../assets/js/navbar.js"></script>
+    <script src="../assets/js/back-to-top.js"></script>
+
+    <!-- Lenis Smooth Scrolling -->
+    <script type="module">
+        import Lenis from 'https://unpkg.com/lenis@1.1.13/dist/lenis.mjs';
+
+        const lenis = new Lenis();
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+
+        requestAnimationFrame(raf);
+    </script>
+
+    <!-- Force Navbar to be scrolled on page load -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelector(".navbar")?.classList.add("scrolled");
+        });
+    </script>
 </body>
 </html>

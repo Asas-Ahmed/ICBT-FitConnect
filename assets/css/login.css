@@ -1,0 +1,256 @@
+/* -------------- */
+/* Reset and Body */
+/* -------------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+body {
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(270deg,
+        var(--dark-bg),
+        var(--secondary-bg),
+        var(--primary-color),
+        var(--secondary-bg),
+        var(--dark-bg)
+    );
+    background-size: 1000% 1000%;
+    animation: gradientShift 30s ease infinite;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    color: var(--text-light);
+}
+
+body::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(232, 38, 46, 0.2), transparent 60%);
+    transition: background-position 0.1s ease;
+    z-index: 0;
+}
+
+@keyframes gradientShift {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* --------------------------- */
+/* Glassmorphism Login Box */
+/* --------------------------- */
+.login-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: row;
+    width: 950px;
+    height: 600px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+    z-index: 10;
+}
+
+/* --------------------------- */
+/* Logo Styling */
+/* --------------------------- */
+.logo {
+    width: 150px;
+    margin-bottom: 30px;
+    padding: 15px;
+    border-radius: 12px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    text-align: center;
+}
+
+.logo img {
+    max-width: 100%;
+    height: auto;
+    display: inline-block;
+}
+
+/* --------------------------- */
+/* Left Side - Form Section */
+/* --------------------------- */
+.login-left {
+    flex: 1;
+    padding: 50px;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.login-left h2 {
+    font-size: 32px;
+    margin-bottom: 10px;
+    color: #00e0ff;
+}
+
+.login-left p {
+    margin-bottom: 30px;
+    color: #ccc;
+}
+
+.input-group {
+    margin-bottom: 25px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 16px;
+    outline: none;
+    transition: 0.3s ease;
+}
+
+.input-group input::placeholder {
+    color: #bbb;
+}
+
+.input-group input:focus {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #00e0ff;
+    color: #000;
+    font-weight: bold;
+    font-size: 16px;
+    transition: background 0.3s ease;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #00bcd4;
+}
+
+.forgot-pass {
+    text-align: right;
+    font-size: 14px;
+    margin-top: -10px;
+    margin-bottom: 15px;
+}
+
+.forgot-pass a {
+    color: #00e0ff;
+    text-decoration: none;
+}
+
+.forgot-pass a:hover {
+    text-decoration: underline;
+}
+
+.signup,
+.back-home {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.signup a,
+.back-home a {
+    color: #00e0ff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.signup a:hover,
+.back-home a:hover {
+    text-decoration: underline;
+}
+
+/* --------------------------- */
+/* Right Side - Visual Panel */
+/* --------------------------- */
+.login-right {
+    flex: 1;
+    background: url('../images/log_side.jpg') no-repeat center center/cover;
+    filter: brightness(0.85);
+}
+
+/* --------------------------- */
+/* Error Message Styling */
+/* --------------------------- */
+.error-message {
+    background: rgba(255, 0, 0, 0.15);
+    border-left: 5px solid #ff4d4d;
+    color: #ff4d4d;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 6px;
+    font-weight: bold;
+    animation: shake 0.3s ease-in-out;
+}
+
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-4px); }
+    100% { transform: translateX(0); }
+}
+
+/* --------------------------- */
+/* Responsive */
+/* --------------------------- */
+@media (max-width: 980px) {
+    .login-container {
+        width: 90%;
+        height: auto;
+        flex-direction: column;
+    }
+
+    .login-right {
+        display: none;
+    }
+
+    .login-left {
+        padding: 20px;
+    }
+
+    body {
+        align-items: flex-start;
+        overflow-y: auto;
+    }
+}

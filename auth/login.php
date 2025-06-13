@@ -79,54 +79,74 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 <body>
     <?php include('../includes/loader.php'); ?>
-    <?php include('../includes/navbar.php'); ?>
 
-    <main>
-        <div class="login-container">
-            <!-- Left Side (Form) -->
-            <div class="login-left">
-                <h2>Welcome Back!</h2>
-                <p>Please enter your login details below</p>
+    <div class="page-wrapper">
+        <!-- Main content -->
+        <main>
+            <div class="login-container">
+                <!-- Left Side (Form) -->
+                <div class="login-left">
+                    <img src="../assets/images/logowithbg.png" class="logo"> <!-- Display logo -->
+                    <h2>Welcome Back!</h2>
+                    <p>Please enter your login details below</p>
 
-                <!-- Login form -->
-                <form action="<?php echo $_SERVER['PHP_SELF']; ?>" method="POST">
-                    <div class="input-group">
-                        <input type="email" name="email" placeholder="Enter your email" required> <!-- Email input -->
-                    </div>
-                    <div class="input-group">
-                        <input type="password" name="password" placeholder="Enter your password" required> <!-- Password input -->
-                    </div>
-                    
-                    <!-- Forgot password link -->
-                    <div class="forgot-pass">
-                        <a href="forgot-password.php">Forgot Password?</a>
-                    </div>
-                    
-                    <!-- Sign-in button -->
-                    <button type="submit" class="btn">Sign In</button>
-                </form>
+                    <!-- Login form -->
+                    <form action="<?php echo $_SERVER['PHP_SELF']; ?>" method="POST">
+                        <div class="input-group">
+                            <input type="email" name="email" placeholder="Enter your email" required> <!-- Email input -->
+                        </div>
+                        <div class="input-group">
+                            <input type="password" name="password" placeholder="Enter your password" required> <!-- Password input -->
+                        </div>
+                        
+                        <!-- Forgot password link -->
+                        <div class="forgot-pass">
+                            <a href="forgot-password.php">Forgot Password?</a>
+                        </div>
+                        
+                        <!-- Sign-in button -->
+                        <button type="submit" class="btn">Sign In</button>
+                    </form>
 
-                <!-- Display error message if there's an issue -->
-                <?php if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($error)): ?>
-                    <div class="error-message"><?php echo $error; ?>
-                    </div>
-                <?php endif; ?>
+                    <!-- Display error message if there's an issue -->
+                    <?php if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($error)): ?>
+                        <div class="error-message"><?php echo $error; ?>
+                        </div>
+                    <?php endif; ?>
 
-                <!-- Sign-up link for new users -->
-                <p class="signup">Don't have an account? <a href="register.php">Sign Up</a></p>
+                    <!-- Sign-up link for new users -->
+                    <p class="signup">Don't have an account? <a href="register.php">Sign Up</a></p>
 
-                <!-- Link to go back to the home page -->
-                <p class="back-home"><a href="../index.php">Go Back to Home</a></p>
+                    <!-- Link to go back to the home page -->
+                    <p class="back-home"><a href="../index.php">Go Back to Home</a></p>
+                </div>
+
+                <!-- Right Side (Image) -->
+                <div class="login-right"></div>
             </div>
+        </main>
 
-            <!-- Right Side (Image) -->
-            <div class="login-right"></div>
-        </div>
-    </main>
-
-    <?php include('../includes/footer.php'); ?>
+        <!-- Back to top button -->
+        <?php include('../includes/back-to-top.php'); ?>
+    </div>
 
     <!-- Include scripts -->
     <script src="../assets/js/loader.js"></script>
+    <script src="../assets/js/back-to-top.js"></script>
+    <script src="../assets/js/login.js"></script>
+
+    <!-- Lenis Smooth Scrolling -->
+    <script type="module">
+        import Lenis from 'https://unpkg.com/lenis@1.1.13/dist/lenis.mjs';
+
+        const lenis = new Lenis();
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+
+        requestAnimationFrame(raf);
+    </script>
 </body>
 </html>
