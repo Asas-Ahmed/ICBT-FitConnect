@@ -6,7 +6,7 @@ require_once '../config/db.php'; // Include database configuration
 session_unset();
 session_destroy();
 
-// Redirect to the login page or homepage
+// Redirect to the login homepage
 header("Location: ../index.php");
 exit;
 ?>
