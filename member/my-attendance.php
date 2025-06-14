@@ -75,6 +75,22 @@ $attendance_rate = $total_sessions > 0 ? round(($present_sessions / $total_sessi
             0% { transform: scale(0.8); opacity: 1; }
             80%, 100% { transform: scale(1.2); opacity: 0; }
         }
+        .floating-element {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #10b981, #059669);
+            height: 6px;
+            border-radius: 3px;
+            transition: width 1s ease-in-out;
+        }
     </style>
 </head>
 <body class="bg-gray-50 font-sans fitness-pattern min-h-screen">
@@ -99,28 +115,37 @@ $attendance_rate = $total_sessions > 0 ? round(($present_sessions / $total_sessi
     <div class="container mx-auto px-6 -mt-8 relative z-20">
         <!-- Stats Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div class="gym-card rounded-2xl p-6 text-center transform hover:scale-105 transition-all duration-300">
-                <div class="bg-blue-100 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+            <div class="gym-card rounded-2xl p-6 text-center transform hover:scale-105 transition-all duration-300 floating-element">
+                <div class="bg-gradient-to-br from-blue-100 to-blue-200 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center glow-effect">
                     <i class="fas fa-calendar-check text-blue-600 text-xl"></i>
                 </div>
-                <h3 class="text-2xl font-bold text-gray-800"><?php echo $total_sessions; ?></h3>
+                <h3 class="text-3xl font-bold text-gray-800 mb-2"><?php echo $total_sessions; ?></h3>
                 <p class="text-gray-600 font-medium">Total Sessions</p>
+                <div class="bg-gray-200 rounded-full h-2 mt-3">
+                    <div class="progress-bar rounded-full" style="width: <?php echo min(100, $total_sessions * 5); ?>%"></div>
+                </div>
             </div>
             
-            <div class="gym-card rounded-2xl p-6 text-center transform hover:scale-105 transition-all duration-300">
-                <div class="bg-green-100 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+            <div class="gym-card rounded-2xl p-6 text-center transform hover:scale-105 transition-all duration-300 floating-element" style="animation-delay: 0.2s;">
+                <div class="bg-gradient-to-br from-green-100 to-green-200 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center glow-effect">
                     <i class="fas fa-trophy text-green-600 text-xl"></i>
                 </div>
-                <h3 class="text-2xl font-bold text-gray-800"><?php echo $present_sessions; ?></h3>
+                <h3 class="text-3xl font-bold text-gray-800 mb-2"><?php echo $present_sessions; ?></h3>
                 <p class="text-gray-600 font-medium">Classes Attended</p>
+                <div class="bg-gray-200 rounded-full h-2 mt-3">
+                    <div class="progress-bar rounded-full" style="width: <?php echo min(100, $present_sessions * 5); ?>%"></div>
+                </div>
             </div>
             
-            <div class="gym-card rounded-2xl p-6 text-center transform hover:scale-105 transition-all duration-300">
-                <div class="bg-purple-100 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+            <div class="gym-card rounded-2xl p-6 text-center transform hover:scale-105 transition-all duration-300 floating-element" style="animation-delay: 0.4s;">
+                <div class="bg-gradient-to-br from-purple-100 to-purple-200 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center glow-effect">
                     <i class="fas fa-percentage text-purple-600 text-xl"></i>
                 </div>
-                <h3 class="text-2xl font-bold text-gray-800"><?php echo $attendance_rate; ?>%</h3>
+                <h3 class="text-3xl font-bold text-gray-800 mb-2"><?php echo $attendance_rate; ?>%</h3>
                 <p class="text-gray-600 font-medium">Attendance Rate</p>
+                <div class="bg-gray-200 rounded-full h-2 mt-3">
+                    <div class="progress-bar rounded-full" style="width: <?php echo $attendance_rate; ?>%"></div>
+                </div>
             </div>
         </div>
 
@@ -138,15 +163,37 @@ $attendance_rate = $total_sessions > 0 ? round(($present_sessions / $total_sessi
             </div>
 
             <?php if (empty($attendance_records)): ?>
-                <div class="text-center py-12">
-                    <div class="bg-gray-100 rounded-full p-6 w-24 h-24 mx-auto mb-4 flex items-center justify-center">
-                        <i class="fas fa-clipboard-list text-gray-400 text-3xl"></i>
+                <div class="text-center py-16">
+                    <div class="relative mb-8">
+                        <div class="bg-gradient-to-br from-indigo-100 to-purple-100 rounded-full p-8 w-32 h-32 mx-auto mb-6 flex items-center justify-center shadow-lg">
+                            <i class="fas fa-chart-line text-indigo-600 text-4xl"></i>
+                        </div>
+                        <div class="absolute -top-2 -right-2 bg-yellow-400 rounded-full p-2 animate-bounce">
+                            <i class="fas fa-star text-white text-sm"></i>
+                        </div>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-600 mb-2">No Records Yet</h3>
-                    <p class="text-gray-500">Start your fitness journey today!</p>
-                    <button class="mt-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-2 rounded-full hover:shadow-lg transition-all duration-300">
-                        <i class="fas fa-plus mr-2"></i>Book Your First Class
-                    </button>
+                    <h3 class="text-3xl font-bold text-gray-800 mb-4">Your Journey Begins Here</h3>
+                    <p class="text-lg text-gray-600 mb-6 max-w-md mx-auto">Ready to track your progress and achieve your fitness goals? Your attendance records will appear here once you start working out.</p>
+                    <div class="flex items-center justify-center space-x-8 text-sm text-gray-500">
+                        <div class="flex items-center">
+                            <div class="bg-green-100 rounded-full p-2 mr-2">
+                                <i class="fas fa-check text-green-600"></i>
+                            </div>
+                            <span>Track Progress</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-blue-100 rounded-full p-2 mr-2">
+                                <i class="fas fa-trophy text-blue-600"></i>
+                            </div>
+                            <span>Reach Goals</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-purple-100 rounded-full p-2 mr-2">
+                                <i class="fas fa-fire text-purple-600"></i>
+                            </div>
+                            <span>Stay Motivated</span>
+                        </div>
+                    </div>
                 </div>
             <?php else: ?>
                 <div class="overflow-hidden rounded-xl border border-gray-200">
