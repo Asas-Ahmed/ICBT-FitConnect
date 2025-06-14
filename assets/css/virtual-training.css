@@ -1,0 +1,477 @@
+/* ================================
+   Base Styles
+================================ */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    background: linear-gradient(to bottom, #0e52a2 0%, #c6d4ef 70%, #f0f0f0 100%);
+}
+
+main {
+    padding: 100px 20px 20px;
+}
+
+section {
+    margin-bottom: 30px;
+}
+
+.section-spaced {
+    margin-top: 40px;
+}
+
+/* ================================
+   Typography & Titles
+================================ */
+.section-title {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.section-title h2 {
+    font-size: 2.5rem;
+    color: var(--dark-bg);
+    position: relative;
+    animation: fadeIn 1s ease-out;
+}
+
+/* ================================
+   Navigation
+================================ */
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+    margin: 0;
+    list-style: none;
+    background: var(--light-bg);
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.breadcrumb li {
+    margin-right: 10px;
+}
+
+.breadcrumb li a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.breadcrumb li a:hover {
+    color: var(--accent-color);
+}
+
+.breadcrumb li::after {
+    content: '\00bb';
+    margin: 0 10px;
+    color: #333;
+    font-size: 18px;
+}
+
+.breadcrumb li:last-child::after {
+    content: '';
+}
+
+.breadcrumb li:not(:last-child)::after {
+    content: "\f105";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    margin-left: 10px;
+    color: #333;
+}
+
+.breadcrumb li a:hover + li::after {
+    color: var(--primary-color);
+}
+
+/* ================================
+   Intro Section
+================================ */
+.intro-section {
+    position: relative;
+    margin-top: 15px;
+    padding: 25px 20px;
+    text-align: center;
+    border-radius: 15px;
+    overflow: hidden;
+    background-image: url('../images/bg.jpg');
+    background-size: cover;
+    background-position: center;
+    color: var(--text-light);
+}
+
+.intro-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 1;
+}
+
+.intro-section .intro-content {
+    position: relative;
+    z-index: 5;
+}
+
+.intro-section h1 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 768px) {
+    .intro-section h1 {
+        font-size: 2rem;
+    }
+
+    .intro-section p {
+        font-size: 1rem;
+    }
+}
+
+/* ================================
+   Transitions & Animations
+================================ */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ================================
+   Upcoming Sessions
+================================ */
+.sessions-list {
+    padding: 20px;
+}
+
+.sessions-list h2 {
+    font-size: 2rem;
+    color: var(--text-light);
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.sessions-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+}
+
+.session-card {
+    background-color: var(--card-bg);
+    color: var(--text-dark);
+    padding: 20px;
+    width: calc(33.33% - 20px);
+    border-radius: 8px;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.session-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+}
+
+.session-card strong {
+    display: block;
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+}
+
+.session-card span {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.session-card .btn-primary2 {
+    background: linear-gradient(135deg, #28a745, #00c853);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.session-card .btn-primary2:hover {
+    background: linear-gradient(135deg, #00c853, #28a745);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+    transform: translateY(-3px);
+}
+
+.session-card .btn-primary2:active {
+    transform: scale(0.98);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
+.session-card .btn-primary2:focus {
+    outline: none;
+    box-shadow: 0 0 5px 2px rgba(0, 123, 255, 0.5);
+}
+
+@media (max-width: 768px) {
+    .session-card {
+        width: calc(80% - 20px);
+    }
+}
+
+@media (max-width: 480px) {
+    .session-card {
+        width: 100%;
+    }
+}
+
+/* ================================
+   How It Works
+================================ */
+.how-it-works {
+    padding: 40px 20px;
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    animation: fadeInUp 1s ease-out;
+}
+
+.how-it-works h2 {
+    text-align: center;
+    font-size: 2rem;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+}
+
+.how-it-works ol {
+    list-style: none;
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--text-dark);
+}
+
+.how-it-works li {
+    margin-bottom: 15px;
+    padding-left: 35px;
+    position: relative;
+}
+
+.how-it-works li::before {
+    content: "\f00c";
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+/* ================================
+   Testimonials
+================================ */
+.testimonials {
+    padding: 40px 20px;
+    background-color: var(--secondary-bg);
+    color: var(--text-light);
+    border-radius: 10px;
+    animation: fadeInUp 1s ease-out;
+}
+
+.testimonials h2 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: var(--primary-color);
+}
+
+.testimonials blockquote {
+    font-style: italic;
+    color: var(--text-light);
+    border-left: 4px solid var(--accent-color);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    transition: all 0.3s ease;
+}
+
+.testimonials blockquote:hover {
+    transform: translateX(5px);
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.testimonials blockquote p {
+    margin: 0;
+}
+
+.testimonials blockquote footer {
+    font-weight: bold;
+    color: var(--accent-color);
+    margin-top: 10px;
+}
+
+/* ================================
+   Call to Action
+================================ */
+.cta {
+    padding: 40px 20px;
+    background-color: var(--primary-color);
+    color: var(--text-light);
+    border-radius: 10px;
+    text-align: center;
+    animation: fadeInUp 1s ease-out;
+}
+
+.cta h2 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+}
+
+.cta p {
+    font-size: 1.2rem;
+    margin-bottom: 30px;
+}
+
+.cta a {
+    display: inline-block;
+    padding: 15px 30px;
+    background-color: var(--accent-color);
+    color: var(--text-light);
+    text-decoration: none;
+    border-radius: 5px;
+    font-size: 1.125rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.cta a:hover {
+    background-color: #c71f25;
+    transform: translateY(-3px);
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    .cta h2 {
+        font-size: 2rem;
+    }
+
+    .cta p {
+        font-size: 1rem;
+    }
+}
+
+/* ================================
+    Modal Styles
+================================ */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.4);
+    padding-top: 60px;
+}
+
+/* Modal Content */
+.modal-content {
+    background-color: #fff;
+    margin: 5% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%;
+    max-width: 600px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Close Button */
+.close-btn {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close-btn:hover,
+.close-btn:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* Modal Title */
+.modal-content h2 {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+/* Paragraphs inside Modal */
+.modal-content p {
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+/* Buttons inside Modal */
+.modal-content .btn-primary2 {
+    background-color: #4CAF50;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 20px;
+}
+
+.modal-content .btn-primary2:hover {
+    background-color: #45a049;
+}
+
+/* Responsive Modal */
+@media screen and (max-width: 600px) {
+    .modal-content {
+        width: 90%;
+        padding: 15px;
+    }
+
+    .modal-content h2 {
+        font-size: 20px;
+    }
+
+    .modal-content p {
+        font-size: 14px;
+    }
+
+    .modal-content .btn-primary2 {
+        font-size: 14px;
+        padding: 10px 16px;
+    }
+}

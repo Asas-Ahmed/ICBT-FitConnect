@@ -1,0 +1,269 @@
+/* ================================
+   Base Styles
+================================ */
+
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    background: linear-gradient(to bottom, #0e52a2 0%, #c6d4ef 70%, #f0f0f0 100%);
+}
+
+main {
+    padding: 100px 20px 20px;
+}
+
+section {
+    margin-bottom: 30px;
+}
+
+.section-spaced {
+    margin-top: 40px;
+}
+
+/* ================================
+   Typography & Titles
+================================ */
+
+.section-title {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.section-title h2 {
+    font-size: 2.5rem;
+    color: var(--dark-bg);
+    position: relative;
+    animation: fadeIn 1s ease-out;
+}
+
+/* ================================
+   Navigation
+================================ */
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+    margin: 0;
+    list-style: none;
+    background: var(--light-bg);
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.breadcrumb li {
+    margin-right: 10px;
+}
+
+.breadcrumb li a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.breadcrumb li a:hover {
+    color: var(--accent-color);
+}
+
+.breadcrumb li::after {
+    content: '\00bb';
+    margin: 0 10px;
+    color: #333;
+    font-size: 18px;
+}
+
+.breadcrumb li:last-child::after {
+    content: '';
+}
+
+.breadcrumb li:not(:last-child)::after {
+    content: "\f105";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    margin-left: 10px;
+    color: #333;
+}
+
+.breadcrumb li a:hover + li::after {
+    color: var(--primary-color);
+}
+
+/* ================================
+   Intro Section
+================================ */
+
+.intro-section {
+    position: relative;
+    margin-top: 15px;
+    padding: 25px 20px;
+    text-align: center;
+    border-radius: 15px;
+    overflow: hidden;
+    background-image: url('../images/bg.jpg');
+    background-size: cover;
+    background-position: center;
+    color: var(--text-light);
+}
+
+.intro-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 1;
+}
+
+.intro-section .intro-content {
+    position: relative;
+    z-index: 5;
+}
+
+.intro-section h1 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 768px) {
+    .intro-section h1 {
+        font-size: 2rem;
+    }
+
+    .intro-section p {
+        font-size: 1rem;
+    }
+}
+
+/* ================================
+   Transitions & Animations
+================================ */
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ----------------------------------- */
+/* Layout Enhancements for Dashboard   */
+/* ----------------------------------- */
+
+.heatmap-visual {
+  background-color: #f8faff;
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+  margin-top: 40px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.heatmap-visual:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+}
+
+.analytics-overview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.animated-card {
+  flex: 1;
+  min-width: 250px;
+  background-color: var(--card-bg);
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(14, 82, 162, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.animated-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(14, 82, 162, 0.2);
+}
+
+/* ----------------------------------- */
+/* Heatmap Table Styles                */
+/* ----------------------------------- */
+
+.heatmap-visual {
+  margin-top: 40px;
+}
+
+.heatmap-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.heatmap-table th,
+.heatmap-table td {
+  padding: 12px;
+  border: 1px solid #e0e0e0;
+}
+
+.heatmap-table thead {
+  background-color: #ddd;
+}
+
+.heatmap-table td {
+  font-weight: bold;
+  color: var(--text-dark);
+}
+
+/* Blue heatmap scale */
+.heat-1 { background-color: #cce5ff; }
+.heat-2 { background-color: #b3d7ff; }
+.heat-3 { background-color: #99ccff; }
+.heat-4 { background-color: #80bfff; }
+.heat-5 { background-color: #66b2ff; }
+.heat-6 { background-color: #4da6ff; }
+.heat-7 { background-color: #3399ff; }
+
+/* Red heatmap scale */
+.heat-r1 { background-color: #ffcccb; }
+.heat-r2 { background-color: #ff9999; }
+.heat-r3 { background-color: #ff6666; }
+.heat-r4 { background-color: #ff4d4d; }
+.heat-r5 { background-color: #ff1a1a; }
+.heat-r6 { background-color: #e60000; }
+.heat-r7 { background-color: #cc0000; }
+
+/* ----------------------------------- */
+/* Insight Summary                     */
+/* ----------------------------------- */
+
+.insight-summary {
+  margin-top: 40px;
+  background-color: var(--card-bg);
+  padding: 20px;
+  border-radius: 8px;
+  color: var(--text-dark);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.05);
+}
+
+.insight-summary ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+
+.insight-summary li {
+  margin-bottom: 10px;
+}

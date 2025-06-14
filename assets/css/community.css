@@ -1,0 +1,310 @@
+/* ================================
+   Base Styles
+================================ */
+
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    background: linear-gradient(to bottom, #0e52a2 0%, #c6d4ef 70%, #f0f0f0 100%);
+}
+
+main {
+    padding: 100px 20px 20px 20px;
+}
+
+section {
+    margin-bottom: 30px;
+}
+
+.section-spaced {
+    margin-top: 40px;
+}
+
+/* ================================
+   Typography & Titles
+================================ */
+
+.section-title {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.section-title h2 {
+    font-size: 2.5rem;
+    color: var(--dark-bg);
+    position: relative;
+    animation: fadeIn 1s ease-out;
+}
+
+/* ================================
+   Navigation
+================================ */
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    padding: 10px 20px;
+    margin: 0;
+    background: var(--light-bg);
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.breadcrumb li {
+    margin-right: 10px;
+}
+
+.breadcrumb li a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.breadcrumb li a:hover {
+    color: var(--accent-color);
+}
+
+.breadcrumb li::after {
+    content: '\00bb';
+    margin: 0 10px;
+    color: #333;
+    font-size: 18px;
+}
+
+.breadcrumb li:last-child::after {
+    content: '';
+}
+
+.breadcrumb li:not(:last-child)::after {
+    content: "\f105";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    margin-left: 10px;
+    color: #333;
+}
+
+.breadcrumb li a:hover + li::after {
+    color: var(--primary-color);
+}
+
+/* ================================
+   Intro Section
+================================ */
+
+.intro-section {
+    margin-top: 15px;
+    position: relative;
+    background-image: url('../images/bg.jpg');
+    background-size: cover;
+    background-position: center;
+    color: var(--text-light);
+    padding: 25px 20px;
+    text-align: center;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.intro-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 1;
+}
+
+.intro-section .intro-content {
+    position: relative;
+    z-index: 5;
+}
+
+.intro-section h1 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+    z-index: 10;
+}
+
+@media (max-width: 768px) {
+    .intro-section h1 {
+        font-size: 2rem;
+    }
+    .intro-section p {
+        font-size: 1rem;
+    }
+}
+
+/* ================================
+   Member Spotlight
+================================ */
+
+.member-spotlight h2 {
+    font-size: 2rem;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    text-align: center;
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.spotlight-grid {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.spotlight-card,
+.member-spotlight div > div {
+    flex: 1;
+    min-width: 250px;
+    background-color: var(--card-bg);
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+}
+
+.spotlight-card:hover,
+.member-spotlight div > div:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* ================================
+   Discussion Board
+================================ */
+
+.discussion-board h2 {
+    font-size: 2rem;
+    color: var(--primary-color);
+    text-align: center;
+    margin-bottom: 15px;
+    animation: fadeInUp 0.5s ease-in-out;
+}
+
+.discussion-list,
+.discussion-board ul {
+    list-style-type: none;
+    padding-left: 0;
+}
+
+.discussion-list li,
+.discussion-board ul li {
+    background-color: var(--light-bg);
+    border-left: 5px solid var(--primary-color);
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    transition: background-color 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+}
+
+.discussion-list li:hover,
+.discussion-board ul li:hover {
+    background-color: var(--card-bg);
+}
+
+/* ================================
+   Events Section
+================================ */
+
+.events-section h2 {
+    font-size: 2rem;
+    color: var(--primary-color);
+    text-align: center;
+    margin-bottom: 15px;
+    animation: fadeInUp 0.5s ease;
+}
+
+.event-card,
+.events-section > div {
+    background-color: var(--card-bg);
+    padding: 20px;
+    border-left: 6px solid var(--accent-color);
+    border-radius: 8px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.event-card:hover,
+.events-section > div:hover {
+    transform: scale(1.02);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* ================================
+   Call to Action (CTA)
+================================ */
+
+.cta-section {
+    background-color: var(--dark-bg);
+    color: #ffffff;
+    text-align: center;
+    padding: 30px 20px;
+    border-radius: 12px;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+}
+
+.cta-section h2 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: #ffffff;
+}
+
+.cta-section p {
+    color: #e0e0e0;
+    font-size: 1.1rem;
+}
+
+.cta-button,
+.cta-section a {
+    background-color: var(--accent-color);
+    padding: 12px 20px;
+    display: inline-block;
+    margin-top: 20px;
+    border-radius: 5px;
+    color: #ffffff;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.cta-button:hover,
+.cta-section a:hover {
+    background-color: #c71f25;
+    transform: translateY(-2px);
+}
+
+/* ================================
+   Transitions & Animations
+================================ */
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ================================
+   Mobile Adjustments
+================================ */
+
+@media (max-width: 768px) {
+    .main-content,
+    .content {
+        margin-left: 0;
+    }
+}
