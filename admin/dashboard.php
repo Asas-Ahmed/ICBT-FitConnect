@@ -179,5 +179,14 @@ checkRole(['admin']);
             }
         }, { passive: false });
     </script>
+
+    <!-- Force reload on back/forward navigation -->
+    <script>
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted || (window.performance && window.performance.getEntriesByType('navigation')[0].type === 'back_forward')) {
+            window.location.reload();
+            }
+        });
+    </script>
 </body>
 </html>

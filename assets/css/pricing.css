@@ -1,0 +1,286 @@
+/* ================================
+   Base Styles
+================================ */
+
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    background: linear-gradient(to bottom, #0e52a2 0%, #c6d4ef 70%, #f0f0f0 100%);
+}
+
+main {
+    padding: 100px 20px 20px;
+}
+
+section {
+    margin-bottom: 30px;
+}
+
+.section-spaced {
+    margin-top: 40px;
+}
+
+/* ================================
+   Typography & Titles
+================================ */
+
+.section-title {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.section-title h2 {
+    font-size: 2.5rem;
+    color: var(--dark-bg);
+    position: relative;
+    animation: fadeIn 1s ease-out;
+}
+
+/* ================================
+   Navigation
+================================ */
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+    margin: 0;
+    list-style: none;
+    background: var(--light-bg);
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.breadcrumb li {
+    margin-right: 10px;
+}
+
+.breadcrumb li a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.breadcrumb li a:hover {
+    color: var(--accent-color);
+}
+
+.breadcrumb li::after {
+    content: '\00bb';
+    margin: 0 10px;
+    color: #333;
+    font-size: 18px;
+}
+
+.breadcrumb li:last-child::after {
+    content: '';
+}
+
+.breadcrumb li:not(:last-child)::after {
+    content: "\f105";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    margin-left: 10px;
+    color: #333;
+}
+
+.breadcrumb li a:hover + li::after {
+    color: var(--primary-color);
+}
+
+/* ================================
+   Intro Section
+================================ */
+
+.intro-section {
+    position: relative;
+    margin-top: 15px;
+    padding: 25px 20px;
+    text-align: center;
+    border-radius: 15px;
+    overflow: hidden;
+    background-image: url('../images/bg.jpg');
+    background-size: cover;
+    background-position: center;
+    color: var(--text-light);
+}
+
+.intro-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 1;
+}
+
+.intro-section .intro-content {
+    position: relative;
+    z-index: 5;
+}
+
+.intro-section h1 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 768px) {
+    .intro-section h1 {
+        font-size: 2rem;
+    }
+
+    .intro-section p {
+        font-size: 1rem;
+    }
+}
+
+/* ================================
+   Transitions & Animations
+================================ */
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --------------------------- */
+/* Pricing Section Styles */
+/* --------------------------- */
+
+.pricing-section {
+    margin-top: 40px;
+    padding: 40px 20px;
+    background-color: var(--light-bg);
+}
+
+.pricing-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+}
+
+.pricing-card {
+    background-color: var(--card-bg);
+    color: var(--text-dark);
+    border-radius: 10px;
+    padding: 30px 20px;
+    width: 300px;
+    text-align: center;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+}
+
+.pricing-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+.pricing-card h2 {
+    font-size: 1.6rem;
+    margin-bottom: 10px;
+    color: var(--primary-color);
+}
+
+.pricing-card .price {
+    font-size: 1.4rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.pricing-card .features {
+    list-style: none;
+    padding: 0;
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.pricing-card .features li {
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+.pricing-card .btn-primary2 {
+    width: 100%;
+    font-size: 1rem;
+}
+
+.pricing-card.highlighted {
+    background-color: #f0f8ff;
+    border: 2px solid var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(14, 82, 162, 0.2);
+}
+
+/* Optional: Animation on Load */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.pricing-card {
+    animation: fadeInUp 0.5s ease forwards;
+    opacity: 0;
+}
+
+.pricing-card:nth-child(1) { animation-delay: 0.1s; }
+.pricing-card:nth-child(2) { animation-delay: 0.2s; }
+.pricing-card:nth-child(3) { animation-delay: 0.3s; }
+
+/* ============================
+    Pricing Button
+============================ */
+
+.btn-primary2 {
+    background-color: var(--primary-color);
+    color: var(--text-light);
+    border: none;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 4px 10px rgba(14, 82, 162, 0.2);
+    width: 100%;
+    max-width: 200px;
+    margin-top: 15px;
+}
+
+.btn-primary2:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(14, 82, 162, 0.3);
+}
+
+.btn-primary2:active {
+    transform: scale(0.97);
+    box-shadow: 0 2px 6px rgba(14, 82, 162, 0.2);
+}
+
+.btn-primary2:disabled {
+    background-color: #9fb7d9;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}

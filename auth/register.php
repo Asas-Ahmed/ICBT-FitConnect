@@ -1,8 +1,8 @@
 <?php
-session_start(); // Start the session
-require_once '../config/db.php'; // Include database configuration
+session_start();
+require_once '../config/db.php';
 
-// If logged in, redirect to the appropriate dashboard
+// Redirect logged-in users
 if (isset($_SESSION['user_id'])) {
     switch ($_SESSION['role']) {
         case 'admin':
@@ -20,47 +20,45 @@ if (isset($_SESSION['user_id'])) {
     exit();
 }
 
-// Check if the user is logged in
-$isLoggedIn = isset($_SESSION['username']);
-
-// Initialize variables
 $error = "";
 $success = "";
 
-// Check if form is submitted
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     // Capture form data
-    $name = $_POST['name'];
-    $email = $_POST['email'];
-    $password = password_hash($_POST['password'], PASSWORD_DEFAULT); // Secure password hashing
+    $name = trim($_POST['name']);
+    $email = trim($_POST['email']);
+    $password_plain = $_POST['password'];
     $confirmPassword = $_POST['confirmPassword'];
-    $phoneNumber = $_POST['phoneNumber'];
+    $phoneNumber = trim($_POST['phoneNumber']);
 
-    // Database connection
-    $conn = new mysqli("localhost", "root", "", "fitconnect_db");
-
-    // Check connection
-    if ($conn->connect_error) {
-        die("Connection failed: " . $conn->connect_error);
-    }
-
-    // Basic validation
-    if (empty($name) || empty($email) || empty($password) || empty($confirmPassword) || empty($phoneNumber)) {
+    // Validate inputs
+    if (empty($name) || empty($email) || empty($password_plain) || empty($confirmPassword) || empty($phoneNumber)) {
         $error = "All fields are required.";
-    } elseif ($_POST['password'] !== $_POST['confirmPassword']) {
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = "Invalid email format.";
+    } elseif ($password_plain !== $confirmPassword) {
         $error = "Passwords do not match.";
-    } elseif (strlen($_POST['password']) < 8) {
-            $error = "Password must be at least 8 characters long.";
-    } elseif (!preg_match('/[A-Z]/', $_POST['password'])) {
+    } elseif (strlen($password_plain) < 8) {
+        $error = "Password must be at least 8 characters long.";
+    } elseif (!preg_match('/[A-Z]/', $password_plain)) {
         $error = "Password must contain at least one uppercase letter.";
-    } elseif (!preg_match('/[a-z]/', $_POST['password'])) {
+    } elseif (!preg_match('/[a-z]/', $password_plain)) {
         $error = "Password must contain at least one lowercase letter.";
-    } elseif (!preg_match('/[0-9]/', $_POST['password'])) {
+    } elseif (!preg_match('/[0-9]/', $password_plain)) {
         $error = "Password must contain at least one number.";
-    } elseif (!preg_match('/[\W]/', $_POST['password'])) {
+    } elseif (!preg_match('/[\W]/', $password_plain)) {
         $error = "Password must contain at least one special character.";
     } else {
-        // Check if the email already exists in the database
+        // Hash password securely
+        $password = password_hash($password_plain, PASSWORD_DEFAULT);
+
+        // Connect to DB
+        $conn = new mysqli("localhost", "root", "", "fitconnect_db");
+        if ($conn->connect_error) {
+            die("Connection failed: " . $conn->connect_error);
+        }
+
+        // Check if email exists
         $checkEmailQuery = "SELECT * FROM users WHERE email = ?";
         $stmt = $conn->prepare($checkEmailQuery);
         $stmt->bind_param("s", $email);
@@ -68,25 +66,35 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $result = $stmt->get_result();
 
         if ($result->num_rows > 0) {
-            // Email already exists
             $error = "An account with this email already exists.";
         } else {
-            // Prepare and execute SQL insert query
+            // Insert into users
             $insertQuery = "INSERT INTO users (name, email, password, phone_number, role) VALUES (?, ?, ?, ?, 'member')";
             $stmt = $conn->prepare($insertQuery);
             $stmt->bind_param("ssss", $name, $email, $password, $phoneNumber);
 
             if ($stmt->execute()) {
-                // Set success message
-                $success = "Registration successful!";
+                // Get new user_id
+                $newUserId = $conn->insert_id;
+
+                // Insert into member with same id
+                $insertMemberQuery = "INSERT INTO member (member_id, join_date) VALUES (?, CURDATE())";
+                $stmt2 = $conn->prepare($insertMemberQuery);
+                $stmt2->bind_param("i", $newUserId);
+
+                if ($stmt2->execute()) {
+                    $success = "Registration successful! You can now log in.";
+                } else {
+                    $error = "User created but failed to create member profile: " . $stmt2->error;
+                    // Optionally rollback user insertion here if needed
+                }
+                $stmt2->close();
             } else {
-                $error = "Error: " . $stmt->error;
+                $error = "Error during registration: " . $stmt->error;
             }
         }
-
-        // Close statement and connection
         $stmt->close();
-        $conn->close(); 
+        $conn->close();
     }
 }
 ?>
