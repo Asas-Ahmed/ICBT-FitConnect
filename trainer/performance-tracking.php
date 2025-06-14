@@ -1,0 +1,457 @@
+<?php
+session_start();
+
+// Check if user is logged in and is a trainer
+//if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'trainer' || $_SESSION['status'] !== 'active') {
+ //   header("Location: login.php");
+ //   exit();
+//}
+
+// Database connection
+$conn = new mysqli("localhost", "root", "", "fitconnect_db");
+if ($conn->connect_error) {
+    error_log("Database connection failed: " . $conn->connect_error);
+    die("An error occurred. Please try again later.");
+}
+
+// Generate CSRF token
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+$trainer_id = $_SESSION['user_id'];
+$success = $error = '';
+
+// Handle workout plan update
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_plan'])) {
+    if (!hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        $error = "Invalid CSRF token.";
+    } else {
+        $plan_id = filter_input(INPUT_POST, 'plan_id', FILTER_VALIDATE_INT);
+        $plan_details = filter_input(INPUT_POST, 'plan_details', FILTER_SANITIZE_STRING);
+        if ($plan_id && $plan_details) {
+            $stmt = $conn->prepare("
+                SELECT plan_id FROM workoutplan WHERE plan_id = ? AND trainer_id = ?
+            ");
+            $stmt->bind_param("ii", $plan_id, $trainer_id);
+            $stmt->execute();
+            if ($stmt->get_result()->num_rows > 0) {
+                $stmt = $conn->prepare("UPDATE workoutplan SET plan_details = ?, updated_on = NOW() WHERE plan_id = ?");
+                $stmt->bind_param("si", $plan_details, $plan_id);
+                if ($stmt->execute()) {
+                    $success = "Workout plan updated successfully!";
+                    file_put_contents('logs/performance.log', "[" . date('Y-m-d H:i:s') . "] Trainer {$trainer_id} updated plan {$plan_id}\n", FILE_APPEND);
+                } else {
+                    $error = "Error updating workout plan.";
+                }
+            } else {
+                $error = "Invalid plan or not authorized.";
+            }
+            $stmt->close();
+        } else {
+            $error = "Invalid input data.";
+        }
+    }
+}
+
+// Fetch members and their performance data
+$stmt = $conn->prepare("
+    SELECT m.member_id, u.name, wp.plan_id, wp.plan_details, wp.start_date, wp.end_date, wp.status
+    FROM member m
+    JOIN users u ON m.member_id = u.user_id
+    JOIN workoutplan wp ON m.member_id = wp.member_id
+    WHERE wp.trainer_id = ? AND wp.status = 'active'
+    ORDER BY u.name ASC
+");
+$stmt->bind_param("i", $trainer_id);
+$stmt->execute();
+$members = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
+
+$member_data = [];
+foreach ($members as $member) {
+    $member_id = $member['member_id'];
+    // Fetch attendance
+    $stmt = $conn->prepare("
+        SELECT COUNT(*) as total, SUM(CASE WHEN status = 'Present' THEN 1 ELSE 0 END) as attended
+        FROM attendance
+        WHERE member_id = ? AND date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+    ");
+    $stmt->bind_param("i", $member_id);
+    $stmt->execute();
+    $attendance = $stmt->get_result()->fetch_assoc();
+    $attendance_percentage = $attendance['total'] > 0 ? round(($attendance['attended'] / $attendance['total']) * 100, 2) : 0;
+    $stmt->close();
+
+    // Fetch performance logs
+    $stmt = $conn->prepare("
+        SELECT workout_date, duration, intensity, notes
+        FROM performance_log
+        WHERE member_id = ? AND workout_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+        ORDER BY workout_date DESC
+    ");
+    $stmt->bind_param("i", $member_id);
+    $stmt->execute();
+    $performance_logs = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+
+    $member_data[$member_id] = [
+        'name' => $member['name'],
+        'plan' => $member,
+        'attendance_percentage' => $attendance_percentage,
+        'performance_logs' => $performance_logs
+    ];
+}
+$conn->close();
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Tracking - ICBT FitConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        .intensity-low { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+        .intensity-medium { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+        .intensity-high { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg">
+    <!-- Header -->
+    <header class="glass-effect border-b border-white/20 sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-dumbbell text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">Performance Dashboard</h1>
+                        <p class="text-sm text-gray-600">Track and optimize member progress</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2 bg-white/20 rounded-full px-4 py-2">
+                        <i class="fas fa-user-circle text-gray-700"></i>
+                        <span class="text-gray-700 font-medium">Trainer Dashboard</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Success/Error Messages -->
+        <?php if ($success): ?>
+            <div class="mb-8 transform animate-pulse">
+                <div class="bg-gradient-to-r from-green-400 to-emerald-500 text-white p-4 rounded-2xl shadow-lg flex items-center space-x-3">
+                    <i class="fas fa-check-circle text-xl"></i>
+                    <p class="font-medium"><?php echo htmlspecialchars($success); ?></p>
+                </div>
+            </div>
+        <?php endif; ?>
+        <?php if ($error): ?>
+            <div class="mb-8 transform animate-pulse">
+                <div class="bg-gradient-to-r from-red-400 to-pink-500 text-white p-4 rounded-2xl shadow-lg flex items-center space-x-3">
+                    <i class="fas fa-exclamation-triangle text-xl"></i>
+                    <p class="font-medium"><?php echo htmlspecialchars($error); ?></p>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <!-- Overview Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="glass-effect rounded-2xl p-6 card-shadow hover-lift">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-medium">Total Members</p>
+                        <p class="text-3xl font-bold text-gray-800"><?php echo count($member_data); ?></p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-users text-blue-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-effect rounded-2xl p-6 card-shadow hover-lift">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-medium">Avg Attendance</p>
+                        <p class="text-3xl font-bold text-gray-800">
+                            <?php 
+                            $avg_attendance = empty($member_data) ? 0 : array_sum(array_column($member_data, 'attendance_percentage')) / count($member_data);
+                            echo round($avg_attendance, 1);
+                            ?>%
+                        </p>
+                    </div>
+                    <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-chart-line text-green-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-effect rounded-2xl p-6 card-shadow hover-lift">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-medium">Active Plans</p>
+                        <p class="text-3xl font-bold text-gray-800"><?php echo count($member_data); ?></p>
+                    </div>
+                    <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-clipboard-list text-purple-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Member Performance Cards -->
+        <?php if (empty($member_data)): ?>
+            <div class="glass-effect rounded-2xl p-12 card-shadow text-center">
+                <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-users text-gray-400 text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-700 mb-2">No Active Members</h3>
+                <p class="text-gray-500">No members with active workout plans found.</p>
+            </div>
+        <?php else: ?>
+            <div class="space-y-8">
+                <?php foreach ($member_data as $member_id => $data): ?>
+                    <div class="glass-effect rounded-2xl card-shadow hover-lift overflow-hidden">
+                        <!-- Member Header -->
+                        <div class="bg-gradient-to-r from-blue-600 to-purple-600 p-6 text-white">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-user text-white text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-2xl font-bold"><?php echo htmlspecialchars($data['name']); ?></h2>
+                                        <p class="text-blue-100">Member ID: <?php echo $member_id; ?></p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-sm text-blue-100">Plan Status</div>
+                                    <div class="bg-white/20 px-3 py-1 rounded-full text-sm font-medium">
+                                        <?php echo htmlspecialchars($data['plan']['status']); ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                <!-- Left Column -->
+                                <div class="space-y-6">
+                                    <!-- Workout Plan Section -->
+                                    <div class="bg-gray-50 rounded-xl p-6">
+                                        <div class="flex items-center space-x-3 mb-4">
+                                            <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-dumbbell text-blue-600"></i>
+                                            </div>
+                                            <h3 class="text-lg font-semibold text-gray-800">Workout Plan</h3>
+                                        </div>
+                                        
+                                        <div class="grid grid-cols-2 gap-4 mb-4">
+                                            <div class="bg-white rounded-lg p-3">
+                                                <p class="text-xs text-gray-500 uppercase tracking-wide">Plan ID</p>
+                                                <p class="font-semibold text-gray-800">#<?php echo htmlspecialchars($data['plan']['plan_id']); ?></p>
+                                            </div>
+                                            <div class="bg-white rounded-lg p-3">
+                                                <p class="text-xs text-gray-500 uppercase tracking-wide">Start Date</p>
+                                                <p class="font-semibold text-gray-800"><?php echo date('M d, Y', strtotime($data['plan']['start_date'])); ?></p>
+                                            </div>
+                                        </div>
+
+                                        <form method="POST" class="space-y-4">
+                                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+                                            <input type="hidden" name="plan_id" value="<?php echo $data['plan']['plan_id']; ?>">
+                                            
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">Plan Details</label>
+                                                <textarea 
+                                                    name="plan_details" 
+                                                    rows="4" 
+                                                    class="w-full border-2 border-gray-200 rounded-lg p-3 focus:border-blue-500 focus:outline-none transition-colors resize-none"
+                                                    placeholder="Enter workout plan details..."
+                                                ><?php echo htmlspecialchars($data['plan']['plan_details']); ?></textarea>
+                                            </div>
+                                            
+                                            <button type="submit" name="update_plan" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-6 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-200 flex items-center justify-center space-x-2">
+                                                <i class="fas fa-save"></i>
+                                                <span>Update Plan</span>
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                    <!-- Attendance Section -->
+                                    <div class="bg-gray-50 rounded-xl p-6">
+                                        <div class="flex items-center justify-between mb-4">
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-calendar-check text-green-600"></i>
+                                                </div>
+                                                <h3 class="text-lg font-semibold text-gray-800">Attendance</h3>
+                                            </div>
+                                            <span class="text-sm text-gray-500">Last 30 days</span>
+                                        </div>
+                                        
+                                        <div class="flex items-center space-x-6">
+                                            <!-- Progress Circle -->
+                                            <div class="relative w-20 h-20">
+                                                <svg class="w-20 h-20 progress-ring" viewBox="0 0 42 42">
+                                                    <circle cx="21" cy="21" r="15.5" fill="transparent" stroke="#e5e7eb" stroke-width="3"/>
+                                                    <circle cx="21" cy="21" r="15.5" fill="transparent" 
+                                                            stroke="<?php echo $data['attendance_percentage'] >= 80 ? '#10b981' : ($data['attendance_percentage'] >= 60 ? '#f59e0b' : '#ef4444'); ?>" 
+                                                            stroke-width="3" 
+                                                            stroke-dasharray="<?php echo $data['attendance_percentage'] * 97.4 / 100; ?>, 97.4"
+                                                            stroke-linecap="round"/>
+                                                </svg>
+                                                <div class="absolute inset-0 flex items-center justify-center">
+                                                    <span class="text-lg font-bold text-gray-800"><?php echo $data['attendance_percentage']; ?>%</span>
+                                                </div>
+                                            </div>
+                                            
+                                            <div>
+                                                <p class="text-2xl font-bold <?php echo $data['attendance_percentage'] >= 80 ? 'text-green-600' : ($data['attendance_percentage'] >= 60 ? 'text-yellow-600' : 'text-red-600'); ?>">
+                                                    <?php echo $data['attendance_percentage']; ?>%
+                                                </p>
+                                                <p class="text-sm text-gray-500">
+                                                    <?php 
+                                                    if ($data['attendance_percentage'] >= 80) echo 'Excellent attendance!';
+                                                    elseif ($data['attendance_percentage'] >= 60) echo 'Good attendance';
+                                                    else echo 'Needs improvement';
+                                                    ?>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Right Column - Performance Logs -->
+                                <div>
+                                    <div class="bg-gray-50 rounded-xl p-6 h-full">
+                                        <div class="flex items-center space-x-3 mb-6">
+                                            <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-chart-bar text-purple-600"></i>
+                                            </div>
+                                            <h3 class="text-lg font-semibold text-gray-800">Performance Logs</h3>
+                                            <span class="text-sm text-gray-500">Last 30 days</span>
+                                        </div>
+                                        
+                                        <?php if (empty($data['performance_logs'])): ?>
+                                            <div class="text-center py-8">
+                                                <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-3">
+                                                    <i class="fas fa-chart-bar text-gray-400 text-xl"></i>
+                                                </div>
+                                                <p class="text-gray-500">No performance logs yet</p>
+                                            </div>
+                                        <?php else: ?>
+                                            <div class="space-y-3 max-h-96 overflow-y-auto">
+                                                <?php foreach ($data['performance_logs'] as $log): ?>
+                                                    <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+                                                        <div class="flex items-center justify-between mb-2">
+                                                            <span class="font-medium text-gray-800"><?php echo date('M d, Y', strtotime($log['workout_date'])); ?></span>
+                                                            <span class="text-xs px-2 py-1 rounded-full 
+                                                                <?php 
+                                                                switch(strtolower($log['intensity'])) {
+                                                                    case 'low': echo 'bg-green-100 text-green-800'; break;
+                                                                    case 'medium': echo 'bg-yellow-100 text-yellow-800'; break;
+                                                                    case 'high': echo 'bg-red-100 text-red-800'; break;
+                                                                    default: echo 'bg-gray-100 text-gray-800';
+                                                                }
+                                                                ?>">
+                                                                <?php echo htmlspecialchars($log['intensity']); ?>
+                                                            </span>
+                                                        </div>
+                                                        <div class="flex items-center space-x-4 text-sm text-gray-600">
+                                                            <div class="flex items-center space-x-1">
+                                                                <i class="fas fa-clock"></i>
+                                                                <span><?php echo htmlspecialchars($log['duration']); ?> min</span>
+                                                            </div>
+                                                        </div>
+                                                        <?php if ($log['notes']): ?>
+                                                            <p class="text-sm text-gray-600 mt-2 italic"><?php echo htmlspecialchars($log['notes']); ?></p>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
+        <!-- Back to Dashboard -->
+        <div class="text-center mt-12">
+            <a href="dashboard.php" class="inline-flex items-center space-x-2 bg-white/20 backdrop-blur-sm text-gray-700 px-6 py-3 rounded-full hover:bg-white/30 transition-all duration-200 font-medium">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Add smooth scrolling and animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate cards on scroll
+            const cards = document.querySelectorAll('.hover-lift');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            });
+
+            cards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            });
+
+            // Auto-hide success/error messages
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.animate-pulse');
+                alerts.forEach(alert => {
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateY(-20px)';
+                    setTimeout(() => alert.remove(), 300);
+                });
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
