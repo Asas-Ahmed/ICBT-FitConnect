@@ -1,0 +1,200 @@
+/* =======================================
+   Base Styles
+======================================= */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  background: linear-gradient(to bottom, #0e52a2 0%, #c6d4ef 70%, #f0f0f0 100%);
+  font-family: 'Inter', sans-serif;
+}
+
+main {
+  padding: 100px 20px 20px;
+}
+
+section {
+  margin-bottom: 30px;
+}
+
+.section-spaced {
+  margin-top: 40px;
+}
+
+
+/* =======================================
+   Typography
+======================================= */
+.section-title {
+  font-size: 2rem;
+  margin-bottom: 10px;
+  color: var(--primary-color);
+  text-align: center;
+  animation: fadeIn 1s ease-out;
+}
+
+.effective-date {
+  font-size: 1rem;
+  margin-bottom: 20px;
+  text-align: center;
+  color: var(--text-dark);
+}
+
+
+/* =======================================
+   Breadcrumb Navigation
+======================================= */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  list-style: none;
+  background: var(--light-bg);
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.breadcrumb li {
+  margin-right: 10px;
+}
+
+.breadcrumb li a {
+  color: var(--primary-color);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.breadcrumb li a:hover {
+  color: var(--accent-color);
+}
+
+.breadcrumb li::after {
+  content: '\f105';
+  font-family: "Font Awesome 5 Free";
+  font-weight: 900;
+  margin-left: 10px;
+  color: #333;
+}
+
+.breadcrumb li:last-child::after {
+  content: '';
+}
+
+
+/* =======================================
+   Intro Section
+======================================= */
+.intro-section {
+  position: relative;
+  margin-top: 15px;
+  padding: 25px 20px;
+  text-align: center;
+  border-radius: 15px;
+  overflow: hidden;
+  background-image: url('../images/bg.jpg');
+  background-size: cover;
+  background-position: center;
+  color: var(--text-light);
+}
+
+.intro-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 1;
+}
+
+.intro-content {
+  position: relative;
+  z-index: 5;
+}
+
+.intro-section h1 {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  font-weight: bold;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 768px) {
+  .intro-section h1 {
+    font-size: 2rem;
+  }
+
+  .intro-section p {
+    font-size: 1rem;
+  }
+}
+
+
+/* =======================================
+   Sitemap Section
+======================================= */
+.sitemap-section {
+  background-color: var(--card-bg);
+  padding: 25px 30px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  margin-bottom: 30px;
+  animation: fadeUp 0.6s ease-in-out both;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+@keyframes fadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sitemap-section h2 {
+  color: var(--primary-color);
+  font-size: 1.4rem;
+  margin-bottom: 15px;
+  border-left: 4px solid var(--primary-color);
+  padding-left: 10px;
+}
+
+.sitemap-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sitemap-links li {
+  margin-bottom: 8px;
+}
+
+.sitemap-links a {
+  color: var(--text-dark);
+  text-decoration: none;
+  font-weight: 500;
+  position: relative;
+  padding-left: 8px;
+  transition: color 0.3s ease;
+}
+
+.sitemap-links a::before {
+  content: "›";
+  position: absolute;
+  left: 0;
+  color: var(--primary-color);
+  transition: transform 0.3s ease;
+}
+
+.sitemap-links a:hover {
+  color: var(--primary-color);
+}
+
+.sitemap-links a:hover::before {
+  transform: translateX(4px);
+}

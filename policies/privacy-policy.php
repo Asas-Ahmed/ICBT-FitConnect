@@ -19,20 +19,22 @@ $isLoggedIn = isset($_SESSION['username']);
 
     <div class="page-wrapper">
         <!-- Main content -->
-        <main style="padding: 100px 20px 20px 20px;">
+        <main>
             <div class="main-content">
                 <!-- Breadcrumb Navigation -->
                 <nav aria-label="Breadcrumb Navigation">
-                    <ol class="breadcrumb" style="list-style: none; padding: 0; display: flex; gap: 10px;">
+                    <ol class="breadcrumb">
                         <li class="breadcrumb-item"><a href="../index.php"><i class="fas fa-home"></i>&nbsp;Home</a></li>
                         <li class="breadcrumb-item active" aria-current="page">Privacy Policy</li>
                     </ol>
                 </nav>
 
                 <!-- Title Section -->
-                <section class="intro-section" style="margin-bottom: 40px;">
-                    <h1>Privacy Policy</h1>
-                    <p>Welcome to ICBT FitConnect! Your privacy is important to us, and we are committed to protecting your personal information.</p>
+                <section class="intro-section">
+                    <div class="intro-content">
+                        <h1>Privacy Policy</h1>
+                        <p>Welcome to ICBT FitConnect! Your privacy is important to us, and we are committed to protecting your personal information.</p>
+                    </div>
                 </section>
 
                 <!-- Policy Content -->
@@ -102,8 +104,8 @@ $isLoggedIn = isset($_SESSION['username']);
                     <h2>Contact Us</h2>
                     <p>If you have questions or concerns about this policy, please contact us at:</p>
                     <p><strong>ICBT FitConnect</strong><br>
-                        123 Health Street, Kandy, Sri Lanka<br>
-                        Phone: <a href="tel:+94112345678">+94 11 234 5678</a><br>
+                        365 D.S. Senanayake Veediya, Kandy 20000, Sri Lanka<br>
+                        Phone: <a href="tel:+94814777888">+94 81 477 7888</a><br>
                         Email: <a href="mailto:privacy@icbt.lk">privacy@icbt.lk</a><br>
                         Data Protection Officer: <a href="mailto:dpo@icbt.lk">dpo@icbt.lk</a>
                     </p>
