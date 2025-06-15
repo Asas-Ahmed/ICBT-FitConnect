@@ -19,26 +19,28 @@ $isLoggedIn = isset($_SESSION['username']);
 
     <div class="page-wrapper">
         <!-- Main content -->
-        <main style="padding: 100px 20px 20px 20px;">
+        <main>
             <div class="main-content">
                 <!-- Breadcrumb Navigation -->
                 <nav aria-label="Breadcrumb Navigation">
-                    <ol class="breadcrumb" style="list-style: none; padding: 0; display: flex; gap: 10px;">
+                    <ol class="breadcrumb">
                         <li class="breadcrumb-item"><a href="../index.php"><i class="fas fa-home"></i>&nbsp;Home</a></li>
                         <li class="breadcrumb-item active" aria-current="page">Sitemap</li>
                     </ol>
                 </nav>
 
                 <!-- Title Section -->
-                <section class="intro-section" style="margin-bottom: 40px;">
-                    <h1>Sitemap</h1>
-                    <p>Welcome to ICBT FitConnect! Below is the sitemap for easy navigation.</p>
+                <section class="intro-section">
+                    <div class="intro-content">
+                        <h1>Sitemap</h1>
+                        <p>Welcome to ICBT FitConnect! Below is the sitemap for easy navigation.</p>
+                    </div>
                 </section>
 
                 <!-- Sitemap Sections -->
-                <section style="margin-bottom: 40px;">
+                <section class="sitemap-section">
                     <h2>Main Pages</h2>
-                    <ul>
+                    <ul class="sitemap-links">
                         <li><a href="../index.php">Home</a></li>
                         <li><a href="../pages/about.php">About</a></li>
                         <li><a href="../pages/contact.php">Contact</a></li>
@@ -52,9 +54,9 @@ $isLoggedIn = isset($_SESSION['username']);
                     </ul>
                 </section>
 
-                <section style="margin-bottom: 40px;">
+                <section class="sitemap-section">
                     <h2>Authentication</h2>
-                    <ul>
+                    <ul class="sitemap-links">
                         <li><a href="../auth/login.php">Login</a></li>
                         <li><a href="../auth/register.php">Register</a></li>
                         <li><a href="../auth/forgot-password.php">Forgot Password</a></li>
@@ -62,9 +64,9 @@ $isLoggedIn = isset($_SESSION['username']);
                     </ul>
                 </section>
 
-                <section style="margin-bottom: 40px;">
+                <section class="sitemap-section">
                     <h2>Member Dashboard</h2>
-                    <ul>
+                    <ul class="sitemap-links">
                         <li><a href="../member/dashboard.php">Dashboard</a></li>
                         <li><a href="../member/my-profile.php">My Profile</a></li>
                         <li><a href="../member/my-subscription.php">My Subscription</a></li>
@@ -77,9 +79,9 @@ $isLoggedIn = isset($_SESSION['username']);
                     </ul>
                 </section>
 
-                <section style="margin-bottom: 40px;">
+                <section class="sitemap-section">
                     <h2>Trainer Dashboard</h2>
-                    <ul>
+                    <ul class="sitemap-links">
                         <li><a href="../trainer/dashboard.php">Dashboard</a></li>
                         <li><a href="../trainer/assigned-members.php">Assigned Members</a></li>
                         <li><a href="../trainer/create-workout-plans.php">Create Workout Plans</a></li>
@@ -88,9 +90,9 @@ $isLoggedIn = isset($_SESSION['username']);
                     </ul>
                 </section>
 
-                <section style="margin-bottom: 40px;">
+                <section class="sitemap-section">
                     <h2>Admin Panel</h2>
-                    <ul>
+                    <ul class="sitemap-links">
                         <li><a href="../admin/dashboard.php">Admin Dashboard</a></li>
                         <li><a href="../admin/manage-members.php">Manage Members</a></li>
                         <li><a href="../admin/manage-subscriptions.php">Manage Subscriptions</a></li>
@@ -102,9 +104,9 @@ $isLoggedIn = isset($_SESSION['username']);
                     </ul>
                 </section>
 
-                <section style="margin-bottom: 40px;">
+                <section class="sitemap-section">
                     <h2>Policies</h2>
-                    <ul>
+                    <ul class="sitemap-links">
                         <li><a href="../policies/privacy-policy.php">Privacy Policy</a></li>
                         <li><a href="../policies/terms-conditions.php">Terms & Conditions</a></li>
                     </ul>
@@ -147,6 +149,20 @@ $isLoggedIn = isset($_SESSION['username']);
         window.addEventListener('scroll', function(e) {
         document.querySelector(".navbar")?.classList.add("scrolled");
         });
+    });
+
+    // Intersection Observer for lazy loading animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.animationPlayState = 'running';
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.sitemap-section').forEach(section => {
+        observer.observe(section);
     });
     </script>
 </body>
