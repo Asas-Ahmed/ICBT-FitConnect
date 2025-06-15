@@ -59,15 +59,29 @@ $stmt->close();
 $subscription_status = 'Expired';
 $latest_payment = null;
 $expiration_date = null;
-$stmt = $conn->prepare("SELECT date FROM payment WHERE member_id = ? AND status = 'Paid' ORDER BY date DESC LIMIT 1");
+$current_plan = 'N/A';
+$plan_details = [];
+$stmt = $conn->prepare("SELECT date, amount FROM payment WHERE member_id = ? AND status = 'Paid' ORDER BY date DESC LIMIT 1");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $result = $stmt->get_result();
 if ($row = $result->fetch_assoc()) {
     $latest_payment = $row['date'];
+    $amount = $row['amount'];
     $expiration_date = date('Y-m-d', strtotime($latest_payment . ' +30 days'));
     if (strtotime($expiration_date) >= strtotime(date('Y-m-d'))) {
         $subscription_status = 'Active';
+    }
+    // Determine plan based on amount
+    if ($amount == 2000) {
+        $current_plan = 'Basic';
+        $plan_details = ['Gym Access', 'Basic Workout Plan', 'Manual Check-in', 'Personal Trainer', 'Nutrition Plan'];
+    } elseif ($amount == 3500) {
+        $current_plan = 'Standard';
+        $plan_details = ['Full Week Gym Access', 'Personalized Workout Plan', 'QR Code Check-in', 'Group Training Sessions', 'Personal Trainer', 'Nutrition Plan'];
+    } elseif ($amount == 5000) {
+        $current_plan = 'Premium';
+        $plan_details = ['24/7 Gym Access', 'Custom Nutrition Plan', 'Dedicated Personal Trainer', 'Advanced Progress Tracking', 'Priority Booking', 'Nutrition Plan'];
     }
 }
 $stmt->close();
@@ -191,7 +205,8 @@ $conn->close();
                     <i class="fas fa-crown text-yellow-500 text-3xl"></i>
                 </div>
                 
-                <div class="grid md:grid-cols-3 gap-6">
+                <div class="grid md:grid-cols-4 gap-6">
+                    <!-- Current Status -->
                     <div class="text-center">
                         <div class="<?php echo $subscription_status === 'Active' ? 'status-active' : 'status-expired'; ?> rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-4">
                             <i class="fas <?php echo $subscription_status === 'Active' ? 'fa-check' : 'fa-times'; ?> text-3xl"></i>
@@ -200,6 +215,16 @@ $conn->close();
                         <p class="text-gray-600">Current Status</p>
                     </div>
                     
+                    <!-- Current Plan -->
+                    <div class="text-center">
+                        <div class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-4 text-white">
+                            <i class="fas fa-shield-alt text-3xl"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-gray-800"><?php echo htmlspecialchars($current_plan); ?></h4>
+                        <p class="text-gray-600">Current Plan</p>
+                    </div>
+                    
+                    <!-- Last Payment -->
                     <div class="text-center">
                         <div class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-4 text-white">
                             <i class="fas fa-calendar-alt text-3xl"></i>
@@ -210,6 +235,7 @@ $conn->close();
                         <p class="text-gray-600">Last Payment</p>
                     </div>
                     
+                    <!-- Expires On -->
                     <div class="text-center">
                         <div class="bg-gradient-to-r from-red-500 to-pink-600 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-4 text-white">
                             <i class="fas fa-clock text-3xl"></i>
@@ -220,6 +246,18 @@ $conn->close();
                         <p class="text-gray-600">Expires On</p>
                     </div>
                 </div>
+                
+                <!-- Plan Details -->
+                <?php if ($current_plan !== 'N/A'): ?>
+                    <div class="mt-6">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-2">Plan Includes:</h4>
+                        <ul class="list-disc list-inside text-gray-600">
+                            <?php foreach ($plan_details as $detail): ?>
+                                <li><?php echo htmlspecialchars($detail); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -239,15 +277,13 @@ $conn->close();
                                 <i class="fas fa-dollar-sign mr-2 text-green-600"></i>Amount
                             </label>
                             <div class="relative">
-                                <input type="number" 
-                                       name="amount"
-                                       step="0.01" 
-                                       min="0"
-                                       class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
-                                       placeholder="50.00"
-                                       value="50.00"
-                                       required>
-                                <span class="absolute right-3 top-3 text-gray-500">USD</span>
+                                <select name="amount"
+                                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
+                                        required>
+                                    <option value="2000">Rs. 2,000 - Basic</option>
+                                    <option value="3500">Rs. 3,500 - Standard</option>
+                                    <option value="5000">Rs. 5,000 - Premium</option>
+                                </select>
                             </div>
                         </div>
                         
@@ -321,7 +357,7 @@ $conn->close();
                                 <?php foreach ($payments as $payment): ?>
                                     <tr class="table-row border-b border-gray-100">
                                         <td class="py-4 px-6 font-mono text-sm"><?php echo htmlspecialchars($payment['receipt_no']); ?></td>
-                                        <td class="py-4 px-6 font-bold text-green-600">$<?php echo number_format($payment['amount'], 2); ?></td>
+                                        <td class="py-4 px-6 font-bold text-green-600">Rs. <?php echo number_format($payment['amount'], 2); ?></td>
                                         <td class="py-4 px-6">
                                             <?php
                                             $method_icons = [

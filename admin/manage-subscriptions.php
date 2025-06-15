@@ -641,7 +641,7 @@ try {
                         <i class="fas fa-credit-card me-3"></i>
                         Subscription Management
                     </h1>
-                    <p class="page-subtitle">ICBT FitConnect - Advanced Payment Administration</p>
+                    <p class="page-subtitle">ICBT FitConnect - Advanced Subscription Administration</p>
                 </div>
             </div>
         </div>
@@ -666,7 +666,7 @@ try {
             <div class="stats-grid animate__animated animate__fadeInUp">
                 <div class="stat-card">
                     <div class="stat-number"><?php echo number_format($stats['total_payments'] ?? 0); ?></div>
-                    <div class="stat-label">Total Payments</div>
+                    <div class="stat-label">Total Subscriptions</div>
                     <small class="text-muted mt-2 d-block">
                         <i class="fas fa-calendar me-1"></i>
                         Today: <?php echo $stats['today_payments'] ?? 0; ?>
@@ -675,10 +675,10 @@ try {
                 
                 <div class="stat-card">
                     <div class="stat-number"><?php echo number_format($stats['paid_count'] ?? 0); ?></div>
-                    <div class="stat-label">Successful Payments</div>
+                    <div class="stat-label">Active Subscriptions</div>
                     <small class="text-success mt-2 d-block">
                         <i class="fas fa-trending-up me-1"></i>
-                        <?php echo $stats['total_payments'] > 0 ? round(($stats['paid_count'] / $stats['total_payments']) * 100, 1) : 0; ?>% Success Rate
+                        <?php echo $stats['total_payments'] > 0 ? round(($stats['paid_count'] / $stats['total_payments']) * 100, 1) : 0; ?>% Active Rate
                     </small>
                 </div>
                 
@@ -707,7 +707,7 @@ try {
                     <div class="enhanced-card animate__animated animate__fadeInLeft">
                         <div class="card-header-enhanced">
                             <i class="fas fa-plus-circle me-2"></i>
-                            Add New Payment Record
+                            Add New Subscription Record
                         </div>
                         <div class="card-body p-4">
                             <form method="POST" id="paymentForm" class="needs-validation" novalidate>
@@ -730,17 +730,31 @@ try {
                                     </div>
                                     
                                     <div class="col-md-6 mb-4">
+                                        <label for="plan" class="form-label fw-bold">
+                                            <i class="fas fa-shield-alt me-2 text-success"></i>
+                                            Subscription Plan
+                                        </label>
+                                        <select name="plan" id="plan" class="form-select form-select-enhanced" onchange="updateAmount(this)" required>
+                                            <option value="">Choose a plan...</option>
+                                            <option value="2000">Basic - Rs. 2,000 (Gym Access, Basic Workout Plan)</option>
+                                            <option value="3500">Standard - Rs. 3,500 (Full Week Access, Personalized Plan)</option>
+                                            <option value="5000">Premium - Rs. 5,000 (24/7 Access, Custom Plan)</option>
+                                        </select>
+                                        <div class="invalid-feedback">Please select a plan.</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-4 mb-4">
                                         <label for="amount" class="form-label fw-bold">
                                             <i class="fas fa-money-bill me-2 text-success"></i>
                                             Payment Amount (LKR)
                                         </label>
                                         <input type="number" name="amount" id="amount" class="form-control form-control-enhanced" 
-                                               step="0.01" min="0.01" required placeholder="0.00">
+                                               step="0.01" min="0.01" required placeholder="0.00" readonly>
                                         <div class="invalid-feedback">Please enter a valid amount.</div>
                                     </div>
-                                </div>
-                                
-                                <div class="row">
+                                    
                                     <div class="col-md-4 mb-4">
                                         <label for="payment_method" class="form-label fw-bold">
                                             <i class="fas fa-credit-card me-2 text-info"></i>
@@ -763,7 +777,9 @@ try {
                                         <input type="date" name="date" id="date" class="form-control form-control-enhanced" required>
                                         <div class="invalid-feedback">Please select a date.</div>
                                     </div>
-                                    
+                                </div>
+                                
+                                <div class="row">
                                     <div class="col-md-4 mb-4">
                                         <label for="status" class="form-label fw-bold">
                                             <i class="fas fa-flag me-2 text-danger"></i>
@@ -786,7 +802,7 @@ try {
                                     </button>
                                     <button type="submit" name="add_payment" class="btn btn-enhanced btn-primary-enhanced">
                                         <i class="fas fa-save me-2"></i>
-                                        Add Payment Record
+                                        Add Subscription Record
                                     </button>
                                 </div>
                             </form>
@@ -836,7 +852,7 @@ try {
                                 <i class="fas fa-search text-muted"></i>
                             </span>
                             <input type="text" id="searchInput" class="form-control border-0 bg-light" 
-                                   placeholder="Search payments, members, receipts...">
+                                   placeholder="Search subscriptions, members, receipts...">
                         </div>
                     </div>
                     <div class="col-md-2">
@@ -871,7 +887,7 @@ try {
             <div class="enhanced-card animate__animated animate__fadeInUp">
                 <div class="card-header-enhanced">
                     <i class="fas fa-table me-2"></i>
-                    Payment Records
+                    Subscription Records
                     <span class="badge bg-light text-dark ms-2" id="recordCount">
                         <?php echo count($payments); ?> records
                     </span>
@@ -883,6 +899,7 @@ try {
                                 <tr>
                                     <th><i class="fas fa-receipt me-1"></i>Receipt</th>
                                     <th><i class="fas fa-user me-1"></i>Member</th>
+                                    <th><i class="fas fa-shield-alt me-1"></i>Plan</th>
                                     <th><i class="fas fa-money-bill me-1"></i>Amount</th>
                                     <th><i class="fas fa-credit-card me-1"></i>Method</th>
                                     <th><i class="fas fa-calendar me-1"></i>Date</th>
@@ -893,16 +910,22 @@ try {
                             <tbody>
                                 <?php if (empty($payments)): ?>
                                     <tr>
-                                        <td colspan="7" class="text-center py-5">
+                                        <td colspan="8" class="text-center py-5">
                                             <div class="animate__animated animate__fadeIn">
                                                 <i class="fas fa-inbox fa-4x text-muted mb-4"></i>
-                                                <h5 class="text-muted">No payment records found</h5>
-                                                <p class="text-muted">Start by adding your first payment record above.</p>
+                                                <h5 class="text-muted">No subscription records found</h5>
+                                                <p class="text-muted">Start by adding your first subscription record above.</p>
                                             </div>
                                         </td>
                                     </tr>
                                 <?php else: ?>
                                     <?php foreach ($payments as $payment): ?>
+                                        <?php
+                                        $plan = 'N/A';
+                                        if ($payment['amount'] == 2000) $plan = 'Basic';
+                                        elseif ($payment['amount'] == 3500) $plan = 'Standard';
+                                        elseif ($payment['amount'] == 5000) $plan = 'Premium';
+                                        ?>
                                         <tr data-payment-id="<?php echo $payment['payment_id']; ?>">
                                             <td>
                                                 <div class="fw-bold text-primary">
@@ -920,6 +943,11 @@ try {
                                                         <small class="text-muted"><?php echo htmlspecialchars($payment['member_email']); ?></small>
                                                     </div>
                                                 </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info text-white">
+                                                    <?php echo htmlspecialchars($plan); ?>
+                                                </span>
                                             </td>
                                             <td>
                                                 <div class="fw-bold text-success fs-5">
@@ -974,11 +1002,11 @@ try {
                                                         <i class="fas fa-edit"></i>
                                                     </button>
                                                     <form method="POST" class="d-inline" 
-                                                          onsubmit="return confirm('Are you sure you want to delete this payment record?')">
+                                                          onsubmit="return confirm('Are you sure you want to delete this subscription record?')">
                                                         <input type="hidden" name="payment_id" value="<?php echo $payment['payment_id']; ?>">
                                                         <button type="submit" name="delete_payment" 
                                                                 class="btn btn-sm-enhanced btn-outline-danger" 
-                                                                title="Delete Payment">
+                                                                title="Delete Subscription">
                                                             <i class="fas fa-trash"></i>
                                                         </button>
                                                     </form>
@@ -996,7 +1024,7 @@ try {
     </div>
 
     <!-- Floating Action Button -->
-    <button class="floating-add-btn" onclick="scrollToForm()" title="Add New Payment">
+    <button class="floating-add-btn" onclick="scrollToForm()" title="Add New Subscription">
         <i class="fas fa-plus"></i>
     </button>
 
@@ -1007,7 +1035,7 @@ try {
                 <div class="modal-header bg-primary text-white">
                     <h5 class="modal-title">
                         <i class="fas fa-receipt me-2"></i>
-                        Payment Details
+                        Subscription Details
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
@@ -1081,7 +1109,7 @@ try {
             // Add confirmation for certain status changes
             const currentStatus = selectElement.value;
             if (currentStatus === 'Failed') {
-                if (!confirm(`Are you sure you want to mark this payment as ${currentStatus}?`)) {
+                if (!confirm(`Are you sure you want to mark this subscription as ${currentStatus}?`)) {
                     selectElement.selectedIndex = 0; // Reset to previous value
                     hideLoading();
                     return;
@@ -1098,6 +1126,13 @@ try {
                 block: 'start'
             });
             document.getElementById('member_id').focus();
+        }
+
+        // Update Amount based on Plan
+        function updateAmount(selectElement) {
+            const amountInput = document.getElementById('amount');
+            const selectedValue = selectElement.value;
+            amountInput.value = selectedValue || '0.00';
         }
 
         // Search and Filter Functionality
@@ -1124,9 +1159,9 @@ try {
                 
                 const receipt = row.children[0].textContent.toLowerCase();
                 const member = row.children[1].textContent.toLowerCase();
-                const method = row.children[3].textContent.toLowerCase();
-                const date = row.children[4].textContent;
-                const status = row.children[5].querySelector('select').value;
+                const method = row.children[4].textContent.toLowerCase();
+                const date = row.children[5].textContent;
+                const status = row.children[6].querySelector('select').value;
                 
                 let showRow = true;
                 
@@ -1182,30 +1217,34 @@ try {
             document.getElementById('paymentDetailsContent').innerHTML = `
                 <div class="text-center py-4">
                     <i class="fas fa-spinner fa-spin fa-2x text-primary mb-3"></i>
-                    <p>Loading payment details...</p>
+                    <p>Loading subscription details...</p>
                 </div>
             `;
             modal.show();
             
             // Simulate loading
             setTimeout(() => {
+                // Fetch payment data dynamically (simulated here)
+                const payment = <?php echo json_encode($payments); ?>.find(p => p.payment_id == paymentId) || {};
+                const plan = payment.amount == 2000 ? 'Basic' : (payment.amount == 3500 ? 'Standard' : (payment.amount == 5000 ? 'Premium' : 'N/A'));
                 document.getElementById('paymentDetailsContent').innerHTML = `
                     <div class="row">
                         <div class="col-md-6">
-                            <h6 class="fw-bold">Payment Information</h6>
+                            <h6 class="fw-bold">Subscription Information</h6>
                             <p><strong>Payment ID:</strong> ${paymentId}</p>
-                            <p><strong>Receipt No:</strong> REC${paymentId}2024</p>
-                            <p><strong>Status:</strong> <span class="badge bg-success">Paid</span></p>
+                            <p><strong>Receipt No:</strong> ${payment.receipt_no || 'REC' + paymentId + '2025'}</p>
+                            <p><strong>Plan:</strong> ${plan}</p>
+                            <p><strong>Status:</strong> <span class="badge ${payment.status === 'Paid' ? 'bg-success' : (payment.status === 'Pending' ? 'bg-warning' : 'bg-danger')}">${payment.status || 'N/A'}</span></p>
                         </div>
                         <div class="col-md-6">
                             <h6 class="fw-bold">Member Information</h6>
-                            <p><strong>Name:</strong> John Doe</p>
-                            <p><strong>Email:</strong> john@example.com</p>
+                            <p><strong>Name:</strong> ${payment.member_name || 'N/A'}</p>
+                            <p><strong>Email:</strong> ${payment.member_email || 'N/A'}</p>
                         </div>
                     </div>
                     <hr>
                     <div class="text-end">
-                        <button class="btn btn-primary" onclick="printReceipt('REC${paymentId}2024')">
+                        <button class="btn btn-primary" onclick="printReceipt('${payment.receipt_no || 'REC' + paymentId + '2025'}')">
                             <i class="fas fa-print me-2"></i>Print Receipt
                         </button>
                     </div>
@@ -1220,7 +1259,7 @@ try {
 
         // Edit Payment
         function editPayment(paymentId) {
-            alert('Edit functionality would be implemented here for Payment ID: ' + paymentId);
+            alert('Edit functionality would be implemented here for Subscription ID: ' + paymentId);
         }
 
         // Form reset confirmation
