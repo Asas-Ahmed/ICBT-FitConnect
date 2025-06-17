@@ -2,10 +2,10 @@
 session_start();
 
 // Check if user is logged in and is a trainer
-//if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'trainer' || $_SESSION['status'] !== 'active') {
- //   header("Location: login.php");
- //   exit();
-//}
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'trainer' || $_SESSION['status'] !== 'active') {
+    header("Location: login.php");
+    exit();
+}
 
 // Database connection
 $conn = new mysqli("localhost", "root", "", "fitconnect_db");
