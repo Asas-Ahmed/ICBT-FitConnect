@@ -1,8 +1,20 @@
 <?php
 session_start();
-require_once '../config/db.php'; // Proper PDO config with error logging
-include('../includes/session-check.php');
-checkRole(['admin']); // Only admins allowed
+
+// Uncomment these lines when authentication is ready
+ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin' || $_SESSION['status'] !== 'active') {
+     header("Location: login.php");
+     exit();
+}
+
+// Database connection with error handling
+try {
+    $pdo = new PDO("mysql:host=127.0.0.1;dbname=fitconnect_db", "root", "");
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    die("Database Connection Failed: " . $e->getMessage());
+}
 
 // Initialize variables
 $success = '';
