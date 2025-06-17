@@ -1,0 +1,240 @@
+/* ------------ General Reset ------------ */
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    scroll-behavior: smooth;
+    background: linear-gradient(to bottom, #0e52a2 0%, #c6d4ef 70%, #c5c5c5 100%);
+    overflow-x: hidden;
+    font-family: 'Inter', sans-serif;
+}
+
+img, 
+video {
+  max-width: none !important;
+}
+
+/* ------------ Layout ------------ */
+main {
+    padding: 100px 20px 0 120px;
+}
+
+/* ------------ Sidebar ------------ */
+.sidenav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 100px;
+    background-color: #1a1a1a;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    overflow-y: auto;
+    z-index: 999;
+}
+
+/* Sidebar scrollbar */
+.sidenav::-webkit-scrollbar {
+    width: 8px;
+}
+.sidenav::-webkit-scrollbar-thumb {
+    background-color: #888;
+    border-radius: 10px;
+    border: 2px solid #444;
+}
+.sidenav::-webkit-scrollbar-thumb:hover {
+    background-color: #555;
+}
+.sidenav::-webkit-scrollbar-track {
+    background-color: #222;
+}
+
+/* Sidebar links */
+.member-links,
+.trainer-links,
+.admin-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 100px 0 100px 0;
+    gap: 15px;
+}
+.member-links a,
+.trainer-links a,
+.admin-links a {
+    text-decoration: none;
+    color: white;
+    margin: 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+.member-links a i,
+.trainer-links a i,
+.admin-links a i {
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+.member-links a span,
+.trainer-links a span,
+.admin-links a span {
+    font-size: 12px;
+    text-align: center;
+}
+.member-links a:hover,
+.trainer-links a:hover,
+.admin-links a:hover {
+    color: #4cb5b7;
+    transform: scale(1.05);
+}
+.member-links a.active,
+.trainer-links a.active,
+.admin-links a.active {
+    background-color: #145374;
+    color: #4cb5b7;
+    font-weight: bold;
+    border-radius: 8px;
+}
+
+/* ------------ Content Area ------------ */
+.main-content {
+    padding: 20px;
+}
+
+h2, p {
+  text-indent: 0 !important;
+  color: #fff;
+}
+
+/* ------------ Reset & Global Styles ------------ */
+html, body {
+    background: none !important;
+}
+
+/* ------------ Layout Wrappers ------------ */
+.content-wrapper {
+    position: relative;
+    z-index: 1;
+}
+
+/* ------------ Gradients & Theme ------------ */
+.icbt-gradient {
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
+}
+.icbt-red {
+    background-color: var(--accent-color);
+}
+.icbt-blue {
+    background-color: var(--primary-color);
+}
+.icbt-red-light {
+    background-color: #f87171; /* lighter red */
+}
+.icbt-blue-light {
+    background-color: #60a5fa; /* lighter blue */
+}
+
+/* ------------ Utility & Effects ------------ */
+.card-shadow {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+                0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.input-focus:focus {
+    transform: translateY(-2px);
+    transition: transform 0.3s ease;
+}
+
+.btn-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* ------------ Profile Photo Upload ------------ */
+.profile-photo-container {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto;
+}
+
+.profile-photo {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid white;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+.photo-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+}
+
+.profile-photo-container:hover .photo-overlay {
+    opacity: 1;
+}
+
+/* ------------ Form Section Styling ------------ */
+.form-section {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+}
+
+/* ------------ Slide-in Notification ------------ */
+.notification-slide {
+    animation: slideInRight 0.5s ease-out;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* ------------ Animated Fitness Background ------------ */
+.fitness-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
+}
+
+/* ------------ Responsive Adjustments ------------ */
+@media (max-width: 768px) {
+    .fitness-icon {
+        font-size: 1.5rem;
+    }
+    .gym-equipment {
+        font-size: 3rem;
+    }
+    .pulse-circle {
+        width: 60px !important;
+        height: 60px !important;
+    }
+}

@@ -1,20 +1,8 @@
 <?php
 session_start();
-
-// Uncomment these lines when authentication is ready
-// if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin' || $_SESSION['status'] !== 'active') {
-//     header("Location: login.php");
-//     exit();
-// }
-
-// Database connection with error handling
-try {
-    $pdo = new PDO("mysql:host=127.0.0.1;dbname=fitconnect_db", "root", "");
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    die("Database Connection Failed: " . $e->getMessage());
-}
+require_once '../config/db.php'; // Proper PDO config with error logging
+include('../includes/session-check.php');
+checkRole(['admin']); // Only admins allowed
 
 // Initialize variables
 $success = '';
@@ -37,23 +25,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_payment'])) {
     if ($member_id && $amount && in_array($payment_method, $valid_methods) && $date && in_array($status, $valid_statuses)) {
         try {
             $pdo->beginTransaction();
-            
+
             // Generate unique receipt number
             $receipt_no = 'REC' . date('Ymd') . sprintf('%04d', rand(1000, 9999));
-            
-            // Check if receipt number exists
             $check_stmt = $pdo->prepare("SELECT COUNT(*) FROM payment WHERE receipt_no = ?");
             $check_stmt->execute([$receipt_no]);
             if ($check_stmt->fetchColumn() > 0) {
                 $receipt_no = 'REC' . date('Ymd') . sprintf('%04d', rand(1000, 9999)) . time();
             }
-            
+
             $stmt = $pdo->prepare("
                 INSERT INTO payment (member_id, amount, payment_method, date, status, receipt_no) 
                 VALUES (?, ?, ?, ?, ?, ?)
             ");
             $stmt->execute([$member_id, $amount, $payment_method, $date, $status, $receipt_no]);
-            
+
             $pdo->commit();
             $success = "Payment record added successfully! Receipt No: " . $receipt_no;
         } catch (PDOException $e) {
@@ -70,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
     $payment_id = filter_input(INPUT_POST, 'payment_id', FILTER_VALIDATE_INT);
     $status = filter_input(INPUT_POST, 'status', FILTER_SANITIZE_STRING);
 
-    if ($payment_id && $status && in_array($status, ['Paid', 'Pending', 'Failed'])) {
+    if ($payment_id && in_array($status, ['Paid', 'Pending', 'Failed'])) {
         try {
             $stmt = $pdo->prepare("UPDATE payment SET status = ? WHERE payment_id = ?");
             $stmt->execute([$status, $payment_id]);
@@ -86,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
 // Handle Delete Payment
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_payment'])) {
     $payment_id = filter_input(INPUT_POST, 'payment_id', FILTER_VALIDATE_INT);
-    
+
     if ($payment_id) {
         try {
             $stmt = $pdo->prepare("DELETE FROM payment WHERE payment_id = ?");
@@ -175,456 +161,12 @@ try {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Subscription Management - ICBT FitConnect</title>
+<?php include('../includes/header.php'); ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css" rel="stylesheet">
-    <style>
-        :root {
-            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            --warning-gradient: linear-gradient(135deg, #fdbb2d 0%, #22c1c3 100%);
-            --danger-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
-            --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-            --glass-bg: rgba(255, 255, 255, 0.25);
-            --glass-border: rgba(255, 255, 255, 0.18);
-            --shadow-soft: 0 8px 32px rgba(31, 38, 135, 0.37);
-            --shadow-hard: 0 15px 35px rgba(31, 38, 135, 0.5);
-        }
-
-        * {
-            font-family: 'Inter', sans-serif;
-        }
-
-        body {
-            background: var(--primary-gradient);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        .glass-morphism {
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-radius: 20px;
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--shadow-soft);
-        }
-
-        .main-container {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            min-height: 100vh;
-            position: relative;
-        }
-
-        .floating-header {
-            background: var(--primary-gradient);
-            padding: 3rem 0;
-            position: relative;
-            overflow: hidden;
-            border-radius: 0 0 50px 50px;
-            margin-bottom: 2rem;
-        }
-
-        .floating-header::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -10%;
-            width: 200px;
-            height: 200px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 50%;
-            animation: float 6s ease-in-out infinite;
-        }
-
-        .floating-header::after {
-            content: '';
-            position: absolute;
-            bottom: -30%;
-            left: -5%;
-            width: 150px;
-            height: 150px;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 50%;
-            animation: float 8s ease-in-out infinite reverse;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-20px) rotate(180deg); }
-        }
-
-        .page-title {
-            font-size: 3rem;
-            font-weight: 800;
-            color: white;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-            position: relative;
-            z-index: 2;
-        }
-
-        .page-subtitle {
-            font-size: 1.2rem;
-            color: rgba(255, 255, 255, 0.9);
-            font-weight: 300;
-            position: relative;
-            z-index: 2;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 3rem;
-        }
-
-        .stat-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(15px);
-            border-radius: 20px;
-            padding: 2rem;
-            text-align: center;
-            border: 1px solid var(--glass-border);
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-10px) scale(1.02);
-            box-shadow: var(--shadow-hard);
-        }
-
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: var(--primary-gradient);
-        }
-
-        .stat-number {
-            font-size: 2.5rem;
-            font-weight: 800;
-            margin-bottom: 0.5rem;
-            background: var(--primary-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .stat-label {
-            font-size: 0.9rem;
-            color: #6c757d;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-weight: 600;
-        }
-
-        .enhanced-card {
-            background: white;
-            border-radius: 25px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-            border: none;
-            overflow: hidden;
-            margin-bottom: 2rem;
-            transition: all 0.3s ease;
-        }
-
-        .enhanced-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-        }
-
-        .card-header-enhanced {
-            background: var(--primary-gradient);
-            color: white;
-            padding: 1.5rem 2rem;
-            font-weight: 700;
-            font-size: 1.3rem;
-            border: none;
-            position: relative;
-        }
-
-        .card-header-enhanced::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 3px;
-            background: linear-gradient(90deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.7) 50%, rgba(255,255,255,0.3) 100%);
-        }
-
-        .form-control-enhanced, .form-select-enhanced {
-            border: 2px solid #e9ecef;
-            border-radius: 15px;
-            padding: 1rem 1.5rem;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-            background: rgba(248, 249, 250, 0.8);
-        }
-
-        .form-control-enhanced:focus, .form-select-enhanced:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
-            background: white;
-        }
-
-        .btn-enhanced {
-            border-radius: 15px;
-            padding: 1rem 2rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            border: none;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn-enhanced::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-            transition: left 0.5s;
-        }
-
-        .btn-enhanced:hover::before {
-            left: 100%;
-        }
-
-        .btn-primary-enhanced {
-            background: var(--primary-gradient);
-            color: white;
-        }
-
-        .btn-success-enhanced {
-            background: var(--success-gradient);
-            color: white;
-        }
-
-        .btn-warning-enhanced {
-            background: var(--warning-gradient);
-            color: white;
-        }
-
-        .btn-danger-enhanced {
-            background: var(--danger-gradient);
-            color: white;
-        }
-
-        .table-enhanced {
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-        }
-
-        .table-enhanced thead th {
-            background: var(--primary-gradient);
-            color: white;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 1.5rem 1rem;
-            border: none;
-            font-size: 0.85rem;
-        }
-
-        .table-enhanced tbody tr {
-            transition: all 0.3s ease;
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-        }
-
-        .table-enhanced tbody tr:hover {
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
-            transform: scale(1.01);
-        }
-
-        .table-enhanced td {
-            padding: 1.5rem 1rem;
-            vertical-align: middle;
-            border: none;
-        }
-
-        .status-badge-enhanced {
-            padding: 0.6rem 1.2rem;
-            border-radius: 50px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            min-width: 100px;
-        }
-
-        .status-paid { background: var(--success-gradient); color: white; }
-        .status-pending { background: var(--warning-gradient); color: white; }
-        .status-failed { background: var(--danger-gradient); color: white; }
-
-        .alert-enhanced {
-            border-radius: 20px;
-            border: none;
-            padding: 1.5rem 2rem;
-            margin-bottom: 2rem;
-            font-weight: 500;
-            animation: slideInDown 0.5s ease;
-        }
-
-        .alert-success-enhanced {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%);
-            color: #065f46;
-            border-left: 5px solid #10b981;
-        }
-
-        .alert-danger-enhanced {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%);
-            color: #991b1b;
-            border-left: 5px solid #ef4444;
-        }
-
-        .action-buttons {
-            display: flex;
-            gap: 0.5rem;
-            justify-content: center;
-        }
-
-        .btn-sm-enhanced {
-            padding: 0.6rem 1rem;
-            font-size: 0.8rem;
-            border-radius: 10px;
-            border: none;
-            transition: all 0.3s ease;
-        }
-
-        .floating-add-btn {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: var(--secondary-gradient);
-            color: white;
-            border: none;
-            font-size: 1.5rem;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            transition: all 0.3s ease;
-            z-index: 1000;
-        }
-
-        .floating-add-btn:hover {
-            transform: scale(1.1) rotate(90deg);
-            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
-        }
-
-        .recent-activity {
-            background: var(--glass-bg);
-            backdrop-filter: blur(15px);
-            border-radius: 20px;
-            padding: 1.5rem;
-            border: 1px solid var(--glass-border);
-        }
-
-        .activity-item {
-            display: flex;
-            align-items: center;
-            padding: 1rem;
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-            transition: all 0.3s ease;
-        }
-
-        .activity-item:hover {
-            background: rgba(102, 126, 234, 0.05);
-            border-radius: 10px;
-        }
-
-        .activity-item:last-child {
-            border-bottom: none;
-        }
-
-        .activity-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 1rem;
-            font-size: 1rem;
-        }
-
-        @media (max-width: 768px) {
-            .page-title {
-                font-size: 2rem;
-            }
-            
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .floating-add-btn {
-                bottom: 20px;
-                right: 20px;
-                width: 50px;
-                height: 50px;
-                font-size: 1.2rem;
-            }
-        }
-
-        .search-filter-bar {
-            background: white;
-            padding: 1.5rem;
-            border-radius: 20px;
-            margin-bottom: 2rem;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-        }
-
-        .loading-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.9);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            display: none;
-        }
-
-        .loading-spinner {
-            width: 50px;
-            height: 50px;
-            border: 5px solid #f3f3f3;
-            border-top: 5px solid #667eea;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-    </style>
+    <link href="<?php echo BASE_URL; ?>assets/css/admin/manage-subscriptions.css" rel="stylesheet">
+    <title>Subscription Management | Admin</title>
 </head>
 <body>
     <!-- Loading Overlay -->
