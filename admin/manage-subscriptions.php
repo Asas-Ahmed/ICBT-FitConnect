@@ -2,10 +2,10 @@
 session_start();
 
 // Uncomment these lines when authentication is ready
-// if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin' || $_SESSION['status'] !== 'active') {
-//     header("Location: login.php");
-//     exit();
-// }
+ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin' || $_SESSION['status'] !== 'active') {
+     header("Location: login.php");
+     exit();
+}
 
 // Database connection with error handling
 try {
