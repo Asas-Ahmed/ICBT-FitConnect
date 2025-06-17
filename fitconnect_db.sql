@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jun 11, 2025 at 01:54 PM
+-- Generation Time: Jun 15, 2025 at 09:16 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -79,7 +79,7 @@ CREATE TABLE `feedback` (
   `member_id` int(11) DEFAULT NULL,
   `message` text DEFAULT NULL,
   `submitted_on` datetime DEFAULT current_timestamp(),
-  `type` enum('trainer','system','service') DEFAULT NULL
+  `type` enum('feedback','inquiry') DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -97,6 +97,31 @@ CREATE TABLE `member` (
   `join_date` date DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `member`
+--
+
+INSERT INTO `member` (`member_id`, `age`, `gender`, `fitness_goal`, `health_issues`, `join_date`) VALUES
+(3, NULL, NULL, NULL, NULL, '2025-06-14');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `nutrition_plan`
+--
+
+CREATE TABLE `nutrition_plan` (
+  `plan_id` int(11) NOT NULL,
+  `member_id` int(11) DEFAULT NULL,
+  `trainer_id` int(11) DEFAULT NULL,
+  `title` varchar(255) DEFAULT NULL,
+  `details` text DEFAULT NULL,
+  `start_date` date DEFAULT NULL,
+  `end_date` date DEFAULT NULL,
+  `status` enum('active','completed','cancelled') DEFAULT 'active',
+  `created_on` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 -- --------------------------------------------------------
 
 --
@@ -111,6 +136,22 @@ CREATE TABLE `payment` (
   `date` date DEFAULT NULL,
   `status` enum('Paid','Pending','Failed') DEFAULT NULL,
   `receipt_no` varchar(100) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `performance_log`
+--
+
+CREATE TABLE `performance_log` (
+  `log_id` int(11) NOT NULL,
+  `member_id` int(11) DEFAULT NULL,
+  `workout_date` date DEFAULT NULL,
+  `duration` int(11) DEFAULT NULL,
+  `intensity` enum('low','medium','high') DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `created_on` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -166,9 +207,9 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`user_id`, `name`, `email`, `phone_number`, `password`, `role`, `profile_picture`, `created_at`, `status`, `reset_token`, `token_expiry`) VALUES
-(1, 'Asas', 'asas@gmail.com', '0712345678', '$2y$10$1UTZUgmE8gWk450T.vcjuO7QLu8o/nsK59sK.6DQkmPP2YOJwWrMu', 'admin', NULL, '0000-00-00 00:00:00', 'active', 'ddc04d98395a6c87fdd90e432de3a872f9c37b669e9825ec628d1711db067214', '2025-06-09 16:11:22'),
+(1, 'Asas', 'asas@gmail.com', '0712345678', '$2y$10$pbU6WB2HH57MeylWUD38XukExs5SZQ/YjB.CT7wuikyDaC12pwjIi', 'admin', NULL, '0000-00-00 00:00:00', 'active', '1e6a56d6ddfcedc5a08f8cace6a35494b396473332fdb988940c58c9297279d6', '2025-06-12 12:19:52'),
 (2, 'Alice', 'alice@sample.com', '0771234567', '$2y$10$AvR1Lz2.Al0g3yQJiQN4su0NzJDX.maZOkgsKqDr3cWlo5BO9YNXO', 'trainer', NULL, '2025-06-09 15:42:37', 'active', NULL, NULL),
-(3, 'Bob', 'bob@example.com', '0812345678', '$2y$10$TzGWxrAYDi9xFo0fQMzbw.hCKAvQOZUNZFehwbXYFXHXevOaJLm1i', 'member', NULL, '2025-06-09 15:43:18', 'active', NULL, NULL);
+(3, 'Bob', 'bob@example.com', '0812345678', '$2y$10$YeGSzm1.UUrKXyv.btyUp.ltiYcO77eH21iTWu8k/tQ9PzXTsXAlW', 'member', NULL, '2025-06-14 18:49:27', 'active', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -229,10 +270,25 @@ ALTER TABLE `member`
   ADD PRIMARY KEY (`member_id`);
 
 --
+-- Indexes for table `nutrition_plan`
+--
+ALTER TABLE `nutrition_plan`
+  ADD PRIMARY KEY (`plan_id`),
+  ADD KEY `member_id` (`member_id`),
+  ADD KEY `trainer_id` (`trainer_id`);
+
+--
 -- Indexes for table `payment`
 --
 ALTER TABLE `payment`
   ADD PRIMARY KEY (`payment_id`),
+  ADD KEY `member_id` (`member_id`);
+
+--
+-- Indexes for table `performance_log`
+--
+ALTER TABLE `performance_log`
+  ADD PRIMARY KEY (`log_id`),
   ADD KEY `member_id` (`member_id`);
 
 --
@@ -292,10 +348,22 @@ ALTER TABLE `feedback`
   MODIFY `feedback_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `nutrition_plan`
+--
+ALTER TABLE `nutrition_plan`
+  MODIFY `plan_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `payment`
 --
 ALTER TABLE `payment`
   MODIFY `payment_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `performance_log`
+--
+ALTER TABLE `performance_log`
+  MODIFY `log_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `report`
@@ -340,22 +408,29 @@ ALTER TABLE `classsession`
   ADD CONSTRAINT `classsession_ibfk_1` FOREIGN KEY (`trainer_id`) REFERENCES `trainer` (`trainer_id`) ON DELETE SET NULL;
 
 --
--- Constraints for table `feedback`
---
-ALTER TABLE `feedback`
-  ADD CONSTRAINT `feedback_ibfk_1` FOREIGN KEY (`member_id`) REFERENCES `member` (`member_id`) ON DELETE CASCADE;
-
---
 -- Constraints for table `member`
 --
 ALTER TABLE `member`
   ADD CONSTRAINT `member_ibfk_1` FOREIGN KEY (`member_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE;
 
 --
+-- Constraints for table `nutrition_plan`
+--
+ALTER TABLE `nutrition_plan`
+  ADD CONSTRAINT `nutrition_plan_ibfk_1` FOREIGN KEY (`member_id`) REFERENCES `member` (`member_id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `nutrition_plan_ibfk_2` FOREIGN KEY (`trainer_id`) REFERENCES `trainer` (`trainer_id`) ON DELETE SET NULL;
+
+--
 -- Constraints for table `payment`
 --
 ALTER TABLE `payment`
   ADD CONSTRAINT `payment_ibfk_1` FOREIGN KEY (`member_id`) REFERENCES `member` (`member_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `performance_log`
+--
+ALTER TABLE `performance_log`
+  ADD CONSTRAINT `performance_log_ibfk_1` FOREIGN KEY (`member_id`) REFERENCES `member` (`member_id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `report`
