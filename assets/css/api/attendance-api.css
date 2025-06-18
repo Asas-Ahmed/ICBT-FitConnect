@@ -1,0 +1,55 @@
+/* --- Base Styles --- */
+.gradient-bg {
+  background: linear-gradient(135deg, var(--primary-color) 0%, #0b3e7d 100%);
+}
+
+.card-shadow {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* --- Buttons --- */
+.btn-primary2 {
+  background: linear-gradient(135deg, var(--primary-color) 0%, #0b3e7d 100%);
+  color: var(--text-light);
+  transition: all 0.3s ease;
+}
+
+.btn-primary2:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(14, 82, 162, 0.4);
+}
+
+/* --- Form Elements --- */
+.input-focus:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(14, 82, 162, 0.2);
+}
+
+/* --- Status Indicators --- */
+.status-Present {
+  color: #10b981;
+  background-color: #d1fae5;
+}
+
+.status-Absent {
+  color: #ef4444;
+  background-color: #fee2e2;
+}
+
+.status-Excused {
+  color: #f59e0b;
+  background-color: #fef3c7;
+}
+
+/* --- QR Scanner --- */
+.qr-scanner {
+  width: 300px;
+  height: 300px;
+  margin: 0 auto;
+  border: 3px dashed var(--primary-color);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}

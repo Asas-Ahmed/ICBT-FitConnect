@@ -1,0 +1,320 @@
+/* ------------ General Reset & Base Styles ------------ */
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    scroll-behavior: smooth;
+    background: linear-gradient(to bottom, #0e52a2 0%, #c6d4ef 70%, #c5c5c5 100%);
+    overflow-x: hidden;
+    font-family: 'Inter', sans-serif;
+}
+
+/* ---------Kill Bootstrap's .navbar interference--------- */
+img,
+video {
+    max-width: none !important;
+}
+
+/* ------------ Layout ------------ */
+main {
+    padding: 70px 20px 0 120px;
+}
+
+.content-wrapper {
+    position: relative;
+    z-index: 1;
+}
+
+/* ------------ Sidebar Styling ------------ */
+.sidenav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 100px;
+    background-color: #1a1a1a;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    overflow-y: auto;
+    z-index: 999;
+}
+
+/* Sidebar Scrollbar Customization */
+.sidenav::-webkit-scrollbar {
+    width: 8px;
+}
+
+.sidenav::-webkit-scrollbar-thumb {
+    background-color: #888;
+    border-radius: 10px;
+    border: 2px solid #444;
+    transition: background-color 0.3s ease;
+}
+
+.sidenav::-webkit-scrollbar-thumb:hover {
+    background-color: #555;
+}
+
+.sidenav::-webkit-scrollbar-track {
+    background-color: #222;
+}
+
+/* Sidebar Links Grouping */
+.member-links,
+.trainer-links,
+.admin-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 100px 0;
+    gap: 15px;
+}
+
+/* Sidebar Links Styling */
+.member-links a,
+.trainer-links a,
+.admin-links a {
+    text-decoration: none;
+    color: white;
+    margin: 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.member-links a i,
+.trainer-links a i,
+.admin-links a i {
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
+.member-links a span,
+.trainer-links a span,
+.admin-links a span {
+    font-size: 12px;
+    text-align: center;
+}
+
+/* Hover & Active States for Sidebar Links */
+.member-links a:hover,
+.trainer-links a:hover,
+.admin-links a:hover {
+    color: #4cb5b7;
+    transform: scale(1.05);
+}
+
+.member-links a.active,
+.trainer-links a.active,
+.admin-links a.active {
+    background-color: #145374;
+    color: #4cb5b7;
+    font-weight: bold;
+    border-radius: 8px;
+}
+
+/* ------------ Main Content Area ------------ */
+.main-content {
+    padding: 20px;
+}
+
+h2, p {
+    text-indent: 0 !important;
+    color: #fff;
+}
+
+/* Global Adjustments */
+html, body {
+    background-color: var(--dark-bg);
+    color: var(--text-light);
+}
+
+/* Card & Input for Dark Backgrounds */
+.card-on-dark {
+    background-color: var(--secondary-bg);
+    color: var(--text-light);
+    padding: 2.5rem;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.input-field-dark {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 0.85rem 1.15rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    color: var(--text-light);
+    background-color: rgba(0, 0, 0, 0.2);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+}
+
+.input-field-dark::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.input-field-dark:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(14, 82, 162, 0.3);
+    background-color: rgba(0, 0, 0, 0.3);
+    outline: none;
+}
+
+/* Reusable Components */
+
+/* Header & Footer */
+.header, .footer {
+    color: var(--text-light);
+}
+
+/* Buttons */
+.btn-primary-animated {
+    background-color: var(--primary-color);
+    color: var(--text-light);
+    border: none;
+    padding: 0.85rem 1.8rem;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.btn-primary-animated:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+.btn-primary-animated:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+/* Alert Messages */
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 1.2rem 1.8rem;
+    border-radius: 8px;
+    border: 1px solid #c3e6cb;
+    font-weight: 500;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.alert-error {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 1.2rem 1.8rem;
+    border-radius: 8px;
+    border: 1px solid #f5c6cb;
+    font-weight: 500;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Table Styling */
+.table-dark {
+    background-color: var(--secondary-bg);
+    color: var(--text-light);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.table-dark thead th {
+    background-color: var(--dark-bg);
+    color: var(--text-light);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    padding: 1.2rem 1.5rem;
+}
+
+.table-dark tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.table-dark tbody tr:nth-child(even) {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.table-dark tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.table-dark tbody td {
+    padding: 1.2rem 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Delete Button */
+.delete-btn {
+    font-weight: 600;
+    text-decoration: none;
+    position: relative;
+    color: var(--accent-color);
+}
+
+.delete-btn:hover {
+    text-decoration: underline;
+    color: #ff6b72;
+}
+
+/* Scrollbar Styling */
+html::-webkit-scrollbar-track {
+    background-color: var(--dark-bg);
+}
+
+html::-webkit-scrollbar-thumb {
+    background-color: var(--primary-color);
+    border: 3px solid var(--dark-bg);
+}
+
+html::-webkit-scrollbar-thumb:hover {
+    background-color: var(--accent-color);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.6s ease-out forwards;
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 0.7s ease-out forwards;
+    animation-delay: 0.2s;
+}
+
+.alert-success, .alert-error, .card-on-dark.animate-fade-in-up, .card-on-dark.animate-fade-in {
+    opacity: 0;
+}
