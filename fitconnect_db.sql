@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jun 15, 2025 at 09:16 AM
+-- Generation Time: Jun 18, 2025 at 04:38 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -102,7 +102,7 @@ CREATE TABLE `member` (
 --
 
 INSERT INTO `member` (`member_id`, `age`, `gender`, `fitness_goal`, `health_issues`, `join_date`) VALUES
-(3, NULL, NULL, NULL, NULL, '2025-06-14');
+(3, 21, 'male', 'Weight Loss', '-', '2025-06-14');
 
 -- --------------------------------------------------------
 
@@ -238,8 +238,8 @@ CREATE TABLE `workoutplan` (
 --
 ALTER TABLE `attendance`
   ADD PRIMARY KEY (`attendance_id`),
-  ADD KEY `member_id` (`member_id`),
-  ADD KEY `class_id` (`class_id`);
+  ADD KEY `fk_attendance_member` (`member_id`),
+  ADD KEY `fk_attendance_class` (`class_id`);
 
 --
 -- Indexes for table `classbooking`
@@ -254,7 +254,7 @@ ALTER TABLE `classbooking`
 --
 ALTER TABLE `classsession`
   ADD PRIMARY KEY (`class_id`),
-  ADD KEY `trainer_id` (`trainer_id`);
+  ADD KEY `fk_classsession_trainer` (`trainer_id`);
 
 --
 -- Indexes for table `feedback`
@@ -282,7 +282,7 @@ ALTER TABLE `nutrition_plan`
 --
 ALTER TABLE `payment`
   ADD PRIMARY KEY (`payment_id`),
-  ADD KEY `member_id` (`member_id`);
+  ADD KEY `fk_payment_member` (`member_id`);
 
 --
 -- Indexes for table `performance_log`
@@ -348,6 +348,12 @@ ALTER TABLE `feedback`
   MODIFY `feedback_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `member`
+--
+ALTER TABLE `member`
+  MODIFY `member_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
 -- AUTO_INCREMENT for table `nutrition_plan`
 --
 ALTER TABLE `nutrition_plan`
@@ -392,7 +398,9 @@ ALTER TABLE `workoutplan`
 --
 ALTER TABLE `attendance`
   ADD CONSTRAINT `attendance_ibfk_1` FOREIGN KEY (`member_id`) REFERENCES `member` (`member_id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `attendance_ibfk_2` FOREIGN KEY (`class_id`) REFERENCES `classsession` (`class_id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `attendance_ibfk_2` FOREIGN KEY (`class_id`) REFERENCES `classsession` (`class_id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_attendance_class` FOREIGN KEY (`class_id`) REFERENCES `classsession` (`class_id`),
+  ADD CONSTRAINT `fk_attendance_member` FOREIGN KEY (`member_id`) REFERENCES `member` (`member_id`);
 
 --
 -- Constraints for table `classbooking`
@@ -405,12 +413,14 @@ ALTER TABLE `classbooking`
 -- Constraints for table `classsession`
 --
 ALTER TABLE `classsession`
-  ADD CONSTRAINT `classsession_ibfk_1` FOREIGN KEY (`trainer_id`) REFERENCES `trainer` (`trainer_id`) ON DELETE SET NULL;
+  ADD CONSTRAINT `classsession_ibfk_1` FOREIGN KEY (`trainer_id`) REFERENCES `trainer` (`trainer_id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_classsession_trainer` FOREIGN KEY (`trainer_id`) REFERENCES `users` (`user_id`);
 
 --
 -- Constraints for table `member`
 --
 ALTER TABLE `member`
+  ADD CONSTRAINT `fk_member_user` FOREIGN KEY (`member_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `member_ibfk_1` FOREIGN KEY (`member_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE;
 
 --
@@ -424,6 +434,7 @@ ALTER TABLE `nutrition_plan`
 -- Constraints for table `payment`
 --
 ALTER TABLE `payment`
+  ADD CONSTRAINT `fk_payment_member` FOREIGN KEY (`member_id`) REFERENCES `member` (`member_id`) ON DELETE SET NULL,
   ADD CONSTRAINT `payment_ibfk_1` FOREIGN KEY (`member_id`) REFERENCES `member` (`member_id`) ON DELETE CASCADE;
 
 --

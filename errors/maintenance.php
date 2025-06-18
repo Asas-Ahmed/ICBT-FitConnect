@@ -22,7 +22,10 @@ $isLoggedIn = isset($_SESSION['username']);
         <main class="error-page-wrapper">
             <div class="error-container">
                 <h1 class="error-code">🚧</h1>
-                <p class="error-message">We're doing some gym maintenance!<br>Stretch it out — we'll be back soon.</p>
+                <p class="error-message">
+                    We're doing some gym maintenance and are <b>under active development!</b><br>
+                    Stretch it out — we'll be back soon with exciting new features.
+                </p>
                 <a href="<?php echo BASE_URL; ?>index.php" class="btn-primary error-btn">Return Home</a>
 
                 <div class="maintenance-animation">

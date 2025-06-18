@@ -57,6 +57,13 @@ checkRole(['trainer']);
                         echo "<p>Ready to guide your members to greatness? Let's go!</p>";
                     ?>
                     <div class="trainer-dashboard">
+                        <div class="card" style="background-color: #f0f8ff; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); border: 2px solid #007bff; transform: scale(1.02); transition: transform 0.2s ease-in-out; position: relative; z-index: 10;">
+                            <i class="fas fa-clipboard-check fa-2x" style="color:#0056b3; font-size: 2.5em; margin-bottom: 15px;"></i>
+                            <h3 style="color: #343a40; font-size: 1.6em; margin-bottom: 10px;">Attendance</h3>
+                            <p style="font-size: 0.95em; color: #666; margin-bottom: 20px;">Track and manage member attendance.</p>
+                            <a href="../api/attendance-api.php" style="display: inline-block; background-color: #007bff; color: #fff; padding: 12px 25px; border-radius: 5px; text-decoration: none; font-weight: bold; transition: background-color 0.3s ease; font-size: 1.05em;">Manage Attendance</a>
+                        </div>
+
                         <div class="card">
                             <i class="fas fa-users fa-2x" style="color:#007bff;"></i>
                             <h3>Assigned Members</h3>
