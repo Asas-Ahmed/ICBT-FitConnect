@@ -1,18 +1,12 @@
 <?php
 session_start();
+require_once '../config/db.php'; // Uses PDO
 
-// Check if user is logged in and is an admin
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin' || $_SESSION['status'] !== 'active') {
-    header("Location: login.php");
-    exit();
-}
+include('../includes/session-check.php');
+checkRole(['admin']); // Only admins allowed
 
-// Database connection
-$conn = new mysqli("localhost", "root", "", "fitconnect_db");
-if ($conn->connect_error) {
-    error_log("Database connection failed: " . $conn->connect_error);
-    die("An error occurred. Please try again later.");
-}
+// Set timezone explicitly
+date_default_timezone_set('Asia/Colombo');
 
 // Generate CSRF token if not already set
 if (empty($_SESSION['csrf_token'])) {

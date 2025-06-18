@@ -1,0 +1,217 @@
+/* ------------ General Reset & Base Styles ------------ */
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    scroll-behavior: smooth;
+    background: linear-gradient(to bottom, #0e52a2 0%, #c6d4ef 70%, #c5c5c5 100%);
+    overflow-x: hidden;
+    font-family: 'Inter', sans-serif;
+    background: none !important; /* Override if needed */
+}
+
+img,
+video {
+    max-width: none !important;
+}
+
+/* ------------ Layout ------------ */
+main {
+    padding: 70px 0px 0 100px;
+}
+
+.content-wrapper {
+    position: relative;
+    z-index: 1;
+}
+
+/* ------------ Sidebar Styling ------------ */
+.sidenav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 100px;
+    background-color: #1a1a1a;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    overflow-y: auto;
+    z-index: 999;
+}
+
+/* Sidebar Scrollbar Customization */
+.sidenav::-webkit-scrollbar {
+    width: 8px;
+}
+
+.sidenav::-webkit-scrollbar-thumb {
+    background-color: #888;
+    border-radius: 10px;
+    border: 2px solid #444;
+    transition: background-color 0.3s ease;
+}
+
+.sidenav::-webkit-scrollbar-thumb:hover {
+    background-color: #555;
+}
+
+.sidenav::-webkit-scrollbar-track {
+    background-color: #222;
+}
+
+/* Sidebar Links Grouping */
+.member-links,
+.trainer-links,
+.admin-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 100px 0;
+    gap: 15px;
+}
+
+/* Sidebar Links Styling */
+.member-links a,
+.trainer-links a,
+.admin-links a {
+    text-decoration: none;
+    color: white;
+    margin: 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.member-links a i,
+.trainer-links a i,
+.admin-links a i {
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
+.member-links a span,
+.trainer-links a span,
+.admin-links a span {
+    font-size: 12px;
+    text-align: center;
+}
+
+/* Hover & Active States for Sidebar Links */
+.member-links a:hover,
+.trainer-links a:hover,
+.admin-links a:hover {
+    color: #4cb5b7;
+    transform: scale(1.05);
+}
+
+.member-links a.active,
+.trainer-links a.active,
+.admin-links a.active {
+    background-color: #145374;
+    color: #4cb5b7;
+    font-weight: bold;
+    border-radius: 8px;
+}
+
+/* ------------ Main Content Area ------------ */
+.main-content {
+    padding: 20px;
+}
+
+h2, p {
+    text-indent: 0 !important;
+    color: #fff;
+}
+
+/* ==============================
+   General Background Styles
+   ============================== */
+.gradient-bg {
+    background: linear-gradient(135deg, #1e40af 0%, #dc2626 100%);
+}
+
+/* ==============================
+   Glass Effect
+   ============================== */
+.glass-effect {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* ==============================
+   Hover Effects for Cards
+   ============================== */
+.card-hover {
+    transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* ==============================
+   Animations
+   ============================== */
+.pulse-animation {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* ==============================
+   Status Styles
+   ============================== */
+.status-active {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.status-expired {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+}
+
+/* ==============================
+   Button Styles
+   ============================== */
+
+/* Primary Button */
+.btn-primary2 {
+    background: linear-gradient(135deg, #1e40af, #1d4ed8);
+    transition: all 0.3s ease;
+}
+
+.btn-primary2:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    transform: translateY(-2px);
+}
+
+/* Secondary Button */
+.btn-secondary {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    transform: translateY(-2px);
+}
+
+/* ==============================
+   Table Row Styles
+   ============================== */
+.table-row:nth-child(even) {
+    background: rgba(59, 130, 246, 0.05);
+}
+
+.table-row:hover {
+    background: rgba(59, 130, 246, 0.1);
+}
