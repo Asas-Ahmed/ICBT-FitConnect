@@ -1,0 +1,196 @@
+/* ================================= */
+/*    General Reset + Base Layout   */
+/* ================================= */
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    scroll-behavior: smooth;
+    background: linear-gradient(to bottom, var(--primary-color) 0%, var(--card-bg) 70%, #c5c5c5 100%);
+    overflow-x: hidden;
+    font-family: 'Inter', sans-serif;
+}
+
+main {
+    padding: 100px 20px 0 120px;
+}
+
+/* ================================= */
+/*    Sidebar                        */
+/* ================================= */
+
+.sidenav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 100px;
+    background-color: #1a1a1a;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    overflow-y: auto;
+    z-index: 999;
+}
+
+/* Sidebar Scrollbar Customization */
+.sidenav::-webkit-scrollbar {
+    width: 8px;
+}
+
+.sidenav::-webkit-scrollbar-thumb {
+    background-color: #888;
+    border-radius: 10px;
+    border: 2px solid #444;
+    transition: background-color 0.3s ease;
+}
+
+.sidenav::-webkit-scrollbar-thumb:hover {
+    background-color: #555;
+}
+
+.sidenav::-webkit-scrollbar-track {
+    background-color: #222;
+}
+
+/* Sidebar Links Grouping */
+.member-links,
+.trainer-links,
+.admin-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 100px 0;
+    gap: 15px;
+}
+
+/* Sidebar Links Styling */
+.member-links a,
+.trainer-links a,
+.admin-links a {
+    text-decoration: none;
+    color: white;
+    margin: 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.member-links a i,
+.trainer-links a i,
+.admin-links a i {
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
+.member-links a span,
+.trainer-links a span,
+.admin-links a span {
+    font-size: 12px;
+    text-align: center;
+}
+
+/* Hover & Active States for Sidebar Links */
+.member-links a:hover,
+.trainer-links a:hover,
+.admin-links a:hover {
+    color: #4cb5b7;
+    transform: scale(1.05);
+}
+
+.member-links a.active,
+.trainer-links a.active,
+.admin-links a.active {
+    background-color: #145374;
+    color: #4cb5b7;
+    font-weight: bold;
+    border-radius: 8px;
+}
+
+/* ================================= */
+/*    Page Content                   */
+/* ================================= */
+
+.main-content {
+    padding: 20px;
+}
+
+h2, p {
+    text-indent: 0 !important;
+    color: #fff;
+}
+
+/* Table Styles */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #fff;
+}
+
+thead {
+    background-color: #c6d4ef;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+    transition: background-color 0.3s;
+}
+
+th {
+    color: #212121;
+}
+
+tbody tr:hover {
+    background-color: #f1f1f1;
+}
+
+/* Action Buttons in Table */
+.action-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.edit-btn, .delete-btn {
+    cursor: pointer;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    transition: background-color 0.3s, transform 0.3s;
+}
+
+.edit-btn {
+    background-color: #0e52a2;
+    color: #ffffff;
+}
+
+.edit-btn:hover {
+    background-color: #0b3e7d;
+    transform: translateY(-2px);
+}
+
+.delete-btn {
+    background-color: #e8262e;
+    color: #ffffff;
+}
+
+.delete-btn:hover {
+    background-color: #c71f25;
+    transform: translateY(-2px);
+}
+
+/* No Products Message */
+.no-products {
+    text-align: center;
+    color: #212121;
+    font-size: 1.2em;
+    margin-top: 20px;
+}

@@ -3,167 +3,214 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-define('BASE_URL', 'http://localhost/ICBT-FitConnect/');
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'fitconnect_db');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('ERROR_LOG_FILE', __DIR__ . '/../logs/error.log');
-
-try {
-    $pdo = new PDO("mysql:host=".DB_HOST.";dbname=".DB_NAME.";charset=utf8mb4", DB_USER, DB_PASS);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-    $pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
-} catch (PDOException $e) {
-    if (!file_exists(dirname(ERROR_LOG_FILE))) {
-        mkdir(dirname(ERROR_LOG_FILE), 0755, true);
-    }
-    error_log("[".date('Y-m-d H:i:s')."] DB ERROR: ".$e->getMessage().PHP_EOL, 3, ERROR_LOG_FILE);
-    die("Database connection error.");
-}
-
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
-    header('Location: ' . BASE_URL . 'login.php');
-    exit();
-}
+require_once '../config/db.php'; // Proper PDO config with error logging
+include('../includes/session-check.php');
+checkRole(['admin']); // Only admins allowed
 
 try {
     $stmt = $pdo->query("SELECT * FROM users WHERE role = 'member'");
     $members = $stmt->fetchAll();
 
-    $stmt = $pdo->query("SELECT id, full_name FROM users WHERE role = 'trainer'");
+    $stmt = $pdo->query("SELECT user_id, name AS full_name FROM users WHERE role = 'trainer'");
     $trainers = $stmt->fetchAll();
 
     $stmt = $pdo->query("
-        SELECT tm.member_id, tm.trainer_id, u1.full_name AS member_name, u2.full_name AS trainer_name
+        SELECT tm.member_id, tm.trainer_id, u1.name AS member_name, u2.name AS trainer_name
         FROM trainer_members tm
-        JOIN users u1 ON tm.member_id = u1.id
-        JOIN users u2 ON tm.trainer_id = u2.id
+        JOIN users u1 ON tm.member_id = u1.user_id
+        JOIN users u2 ON tm.trainer_id = u2.user_id
     ");
     $assignments = $stmt->fetchAll();
 } catch (PDOException $e) {
     error_log("[" . date('Y-m-d H:i:s') . "] MANAGE MEMBERS ERROR: " . $e->getMessage() . PHP_EOL, 3, ERROR_LOG_FILE);
-    die("Error loading data.");
+    die("Error loading data: " . $e->getMessage()); // Display the error message
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<title>Manage Members | FitConnect Admin</title>
-<style>
-body {
-    font-family: Arial, sans-serif;
-    background-color: #f9f9f9;
-    padding: 20px;
-    color: #333;
-}
-h1 {
-    font-size: 28px;
-    color: #2c3e50;
-    margin-bottom: 20px;
-}
-section {
-    background: #fff;
-    padding: 20px;
-    border-radius: 8px;
-    margin-bottom: 30px;
-    box-shadow: 0 0 6px rgba(0,0,0,0.05);
-}
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
-}
-th, td {
-    padding: 12px;
-    border: 1px solid #ccc;
-    text-align: center;
-}
-th {
-    background-color: #2c3e50;
-    color: white;
-}
-button {
-    padding: 6px 12px;
-    border: none;
-    border-radius: 4px;
-    background-color: #3498db;
-    color: white;
-    cursor: pointer;
-}
-button:hover {
-    background-color: #2980b9;
-}
-.action-btns {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-}
-</style>
+<?php include('../includes/header.php'); ?>
+    <link href="<?php echo BASE_URL; ?>assets/css/admin/manage-members.css" rel="stylesheet">
+    <title>Manage Members | Admin</title>
 </head>
+
 <body>
+    <?php include('../includes/loader.php'); ?>
 
-<h1>Manage Members</h1>
+    <!-- Navbar -->
+    <?php include('../includes/navbar.php'); ?>
+    
+    <div class="page-wrapper">
+        <div class="sidenav" id="admin_sidenav">
+        <!-- Admin Dashboard Links -->
+            <div class="admin-links">
+                <a href="dashboard.php">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="manage-members.php">
+                    <i class="fas fa-user-friends"></i>
+                    <span>Manage Members</span>
+                </a>
+                <a href="manage-trainers.php">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Manage Trainers</span>
+                </a>
+                <a href="manage-classes.php">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Manage Classes</span>
+                </a>
+                <a href="manage-attendance.php">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Attendance Records</span>
+                </a>
+                <a href="manage-subscriptions.php">
+                    <i class="fas fa-id-card-alt"></i>
+                    <span>Subscriptions</span>
+                </a>
+                <a href="manage-payments.php">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Payments</span>
+                </a>
+                <a href="manage-store.php">
+                    <i class="fas fa-store"></i>
+                    <span>Store</span>
+                </a>
+                <a href="../auth/logout.php" onclick="return confirm('Are you sure you want to log out?');">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
 
-<section>
-    <h2>Members List</h2>
-    <?php if (!empty($members)): ?>
-    <table>
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Joined Date</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($members as $member): ?>
-            <tr>
-                <td><?= htmlspecialchars($member['full_name']) ?></td>
-                <td><?= htmlspecialchars($member['email']) ?></td>
-                <td><?= htmlspecialchars($member['phone']) ?></td>
-                <td><?= htmlspecialchars($member['joined_date']) ?></td>
-                <td class="action-btns">
-                    <button>Edit</button>
-                    <button style="background-color:#e74c3c;">Delete</button>
-                </td>
-            </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-    <?php else: ?>
-    <p>No members found.</p>
-    <?php endif; ?>
-</section>
+        <main>
+            <h1>Manage Members</h1>
 
-<section>
-    <h2>Trainer Assignments</h2>
-    <?php if (!empty($assignments)): ?>
-    <table>
-        <thead>
-            <tr>
-                <th>Member</th>
-                <th>Trainer</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($assignments as $assign): ?>
-            <tr>
-                <td><?= htmlspecialchars($assign['member_name']) ?></td>
-                <td><?= htmlspecialchars($assign['trainer_name']) ?></td>
-            </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-    <?php else: ?>
-    <p>No trainer assignments found.</p>
-    <?php endif; ?>
-</section>
+            <section>
+                <h2>Members List</h2>
+                <?php if (!empty($members)): ?>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Joined Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($members as $member): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($member['name']) ?></td>
+                                <td><?= htmlspecialchars($member['email']) ?></td>
+                                <td><?= htmlspecialchars($member['phone_number']) ?></td>
+                                <td><?= htmlspecialchars($member['created_at']) ?></td>
+                                <td class="action-btns">
+                                    <button>Edit</button>
+                                    <button style="background-color:#e74c3c;">Delete</button>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+                <?php else: ?>
+                <p>No members found.</p>
+                <?php endif; ?>
+            </section>
 
+            <section>
+                <h2>Trainer Assignments</h2>
+                <?php if (!empty($assignments)): ?>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Trainer</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($assignments as $assign): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($assign['member_name']) ?></td>
+                                <td><?= htmlspecialchars($assign['trainer_name']) ?></td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+                <?php else: ?>
+                <p>No trainer assignments found.</p>
+                <?php endif; ?>
+            </section>
+        </main>   
+
+        <!-- Back to top button -->
+        <?php include('../includes/back-to-top.php'); ?>
+    </div>
+
+    <!-- Include scripts -->
+    <script src="../assets/js/loader.js"></script>
+    <script src="../assets/js/navbar.js"></script>
+    <script src="../assets/js/back-to-top.js"></script>
+
+    <!-- Lenis Smooth Scrolling -->
+    <script type="module">
+        import Lenis from 'https://unpkg.com/lenis@1.1.13/dist/lenis.mjs';
+
+        const lenis = new Lenis();
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+
+        requestAnimationFrame(raf);
+    </script>
+
+    <!-- Force Navbar to be scrolled on page load -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelector(".navbar")?.classList.add("scrolled");
+
+        // Prevent any scroll-based logic from removing it
+        window.addEventListener('scroll', function(e) {
+        document.querySelector(".navbar")?.classList.add("scrolled");
+        });
+    });
+    </script>
+
+    <!-- Prevent body scroll when mouse is over sidenav (including scrollbar) -->
+    <script>
+        const sidenav = document.getElementById('admin_sidenav');
+
+        document.addEventListener('wheel', function(e) {
+            // Check if mouse is over sidenav or its scrollbar
+            if (e.target === sidenav || sidenav.contains(e.target)) {
+                const atTop = sidenav.scrollTop === 0;
+                const atBottom = Math.abs(sidenav.scrollHeight - sidenav.scrollTop - sidenav.clientHeight) < 1;
+                if (
+                    (e.deltaY < 0 && atTop) ||
+                    (e.deltaY > 0 && atBottom)
+                ) {
+                    // Let the event bubble to allow body scroll
+                    return;
+                }
+                // Prevent body scroll, scroll only sidenav
+                sidenav.scrollTop += e.deltaY;
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+
+    <!-- Force reload on back/forward navigation -->
+    <script>
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted || (window.performance && window.performance.getEntriesByType('navigation')[0].type === 'back_forward')) {
+            window.location.reload();
+            }
+        });
+    </script>
 </body>
 </html>

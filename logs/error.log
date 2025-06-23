@@ -1,0 +1,25 @@
+[2025-06-23 06:23:08] PROGRESS ERROR: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'fitconnect_db.workouts' doesn't exist
+[2025-06-23 06:56:01] ASSIGNED MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'u.id' in 'field list'
+[2025-06-23 06:56:06] ASSIGNED MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'u.id' in 'field list'
+[2025-06-23 06:56:27] ASSIGNED MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'u.id' in 'field list'
+[2025-06-23 06:56:30] ASSIGNED MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'u.id' in 'field list'
+[2025-06-23 06:57:08] ASSIGNED MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'u.id' in 'field list'
+[2025-06-23 06:57:08] ASSIGNED MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'u.id' in 'field list'
+[2025-06-23 07:12:50] ASSIGNED MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'u.id' in 'field list'
+[2025-06-23 07:14:02] ASSIGNED MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'u.id' in 'field list'
+[2025-06-23 07:14:02] ASSIGNED MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'u.id' in 'field list'
+[2025-06-23 07:14:02] ASSIGNED MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'u.id' in 'field list'
+[2025-06-23 07:14:11] ASSIGNED MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'u.id' in 'field list'
+[2025-06-23 07:18:55] ASSIGNED MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'u.id' in 'field list' SQLSTATE: 42S22
+[2025-06-23 07:28:09] REWARDS ERROR: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'fitconnect_db.rewards' doesn't exist
+[2025-06-23 08:12:33] MANAGE MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'field list'
+[2025-06-23 08:17:59] MANAGE MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'field list'
+[2025-06-23 08:18:00] MANAGE MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'field list'
+[2025-06-23 08:18:00] MANAGE MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'field list'
+[2025-06-23 08:18:00] MANAGE MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'field list'
+[2025-06-23 08:18:00] MANAGE MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'field list'
+[2025-06-23 08:18:02] MANAGE MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'field list'
+[2025-06-23 08:18:05] MANAGE MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'field list'
+[2025-06-23 08:22:23] MANAGE MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'field list'
+[2025-06-23 08:24:19] MANAGE MEMBERS ERROR: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'u1.full_name' in 'field list'
+[2025-06-23 08:42:49] STORE MANAGEMENT ERROR: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'fitconnect_db.store_products' doesn't exist
