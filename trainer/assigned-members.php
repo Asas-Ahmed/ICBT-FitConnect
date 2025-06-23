@@ -32,9 +32,6 @@ try {
     error_log("[" . date('Y-m-d H:i:s') . "] ASSIGNED MEMBERS ERROR: " . $e->getMessage() . " SQLSTATE: " . $e->getCode() . PHP_EOL, 3, ERROR_LOG_FILE);
     die("Error loading assigned members: " . $e->getMessage());
 }
-
-// Debugging output
-var_dump($assignedMembers); // Check the fetched members
 ?>
 
 <?php include('../includes/header.php'); ?>

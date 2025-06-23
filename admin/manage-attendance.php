@@ -28,11 +28,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_attendance']))
         $status = htmlspecialchars(trim($status_raw), ENT_QUOTES, 'UTF-8');
         $check_in_time = htmlspecialchars(trim($check_in_time), ENT_QUOTES, 'UTF-8');
 
-        if ($attendance_id && in_array($status, ['Present', 'Absent', 'Excused']) && preg_match('/^\d{2}:\d{2}$/', $check_in_time)) {
+        if ($attendance_id && in_array($status, ['Present', 'Absent', 'Excused']) && preg_match('/^\d{2}:\d{2}:\d{2}$/', $check_in_time)) {
+            // Proceed with the update logic
             $stmt = $pdo->prepare("UPDATE attendance SET status = ?, check_in_time = ? WHERE attendance_id = ?");
             if ($stmt->execute([$status, $check_in_time, $attendance_id])) {
                 $success = "Attendance updated successfully!";
-                file_put_contents('../logs/attendance.log', "[" . date('Y-m-d H:i:s') . "] Admin updated attendance ID {$attendance_id}\n", FILE_APPEND);
+                // Log the update
             } else {
                 $error = "Error updating attendance.";
             }
@@ -41,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_attendance']))
         }
     }
 }
+
 
 // Get today's date
 $today = date('Y-m-d');
@@ -225,17 +227,17 @@ $attendance_records = $stmt->fetchAll();
                                                 </td>
                                                 <td><?php echo htmlspecialchars($record['check_in_time'] ?: 'N/A'); ?></td>
                                                 <td>
-                                                    <form method="POST" class="form-group">
-                                                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
-                                                        <input type="hidden" name="attendance_id" value="<?php echo $record['attendance_id']; ?>">
-                                                        <select name="status" class="form-select" onchange="this.form.submit()">
-                                                            <option value="Present" <?php echo $record['status'] === 'Present' ? 'selected' : ''; ?>>Present</option>
-                                                            <option value="Absent" <?php echo $record['status'] === 'Absent' ? 'selected' : ''; ?>>Absent</option>
-                                                            <option value="Excused" <?php echo $record['status'] === 'Excused' ? 'selected' : ''; ?>>Excused</option>
-                                                        </select>
-                                                        <input type="time" name="check_in_time" value="<?php echo htmlspecialchars($record['check_in_time'] ?: date('H:i')); ?>" class="form-input">
-                                                        <input type="hidden" name="update_attendance" value="1">
-                                                    </form>
+                                                <form method="POST" class="form-group">
+                                                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+                                                    <input type="hidden" name="attendance_id" value="<?php echo $record['attendance_id']; ?>">
+                                                    <select name="status" class="form-select" onchange="this.form.submit()">
+                                                        <option value="Present" <?php echo $record['status'] === 'Present' ? 'selected' : ''; ?>>Present</option>
+                                                        <option value="Absent" <?php echo $record['status'] === 'Absent' ? 'selected' : ''; ?>>Absent</option>
+                                                        <option value="Excused" <?php echo $record['status'] === 'Excused' ? 'selected' : ''; ?>>Excused</option>
+                                                    </select>
+                                                    <input type="time" name="check_in_time" value="<?php echo htmlspecialchars($record['check_in_time'] ?: date('H:i')); ?>" class="form-input">
+                                                    <input type="hidden" name="update_attendance" value="1">
+                                                </form>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
@@ -319,25 +321,31 @@ $attendance_records = $stmt->fetchAll();
 
     <!-- Prevent body scroll when mouse is over sidenav (including scrollbar) -->
     <script>
-        const sidenav = document.getElementById('member_sidenav');
+        document.addEventListener("DOMContentLoaded", function () {
+            const sidenav = document.getElementById('member_sidenav');
 
-        document.addEventListener('wheel', function(e) {
-            // Check if mouse is over sidenav or its scrollbar
-            if (e.target === sidenav || sidenav.contains(e.target)) {
-                const atTop = sidenav.scrollTop === 0;
-                const atBottom = Math.abs(sidenav.scrollHeight - sidenav.scrollTop - sidenav.clientHeight) < 1;
-                if (
-                    (e.deltaY < 0 && atTop) ||
-                    (e.deltaY > 0 && atBottom)
-                ) {
-                    // Let the event bubble to allow body scroll
-                    return;
-                }
-                // Prevent body scroll, scroll only sidenav
-                sidenav.scrollTop += e.deltaY;
-                e.preventDefault();
+            if (sidenav) {
+                document.addEventListener('wheel', function(e) {
+                    // Check if mouse is over sidenav or its scrollbar
+                    if (e.target === sidenav || sidenav.contains(e.target)) {
+                        const atTop = sidenav.scrollTop === 0;
+                        const atBottom = Math.abs(sidenav.scrollHeight - sidenav.scrollTop - sidenav.clientHeight) < 1;
+                        if (
+                            (e.deltaY < 0 && atTop) ||
+                            (e.deltaY > 0 && atBottom)
+                        ) {
+                            // Let the event bubble to allow body scroll
+                            return;
+                        }
+                        // Prevent body scroll, scroll only sidenav
+                        sidenav.scrollTop += e.deltaY;
+                        e.preventDefault();
+                    }
+                }, { passive: false });
+            } else {
+                console.error('Element with ID "member_sidenav" not found.');
             }
-        }, { passive: false });
+        });
     </script>
 
     <!-- Force reload on back/forward navigation -->
