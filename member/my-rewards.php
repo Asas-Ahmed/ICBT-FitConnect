@@ -1,4 +1,5 @@
 <?php
+// Start the session if not already started
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -115,8 +116,7 @@ try {
                         <ul class="rewards-list">
                             <?php foreach ($rewards as $reward): ?>
                                 <li class="reward-item">
-                                    <div class="reward-title"><?= htmlspecialchars($reward['title']) ?></div>
-                                    <div class="reward-description"><?= htmlspecialchars($reward['description']) ?></div>
+                                    <div class="reward-title"><?= htmlspecialchars($reward['reward_description']) ?></div>
                                     <div class="earned-date">Earned on: <?= htmlspecialchars($reward['earned_date']) ?></div>
                                 </li>
                             <?php endforeach; ?>

@@ -7,32 +7,57 @@ checkRole(['admin']); // Only admins allowed
 // Initialize messages
 $success = $error = "";
 
+// Fetch all users for the dropdown
+try {
+    $stmt = $pdo->query("SELECT user_id, name FROM users WHERE status = 'active' ORDER BY name");
+    $users = $stmt->fetchAll();
+} catch (PDOException $e) {
+    $error = "Error fetching users: " . $e->getMessage();
+}
+
 // Handle add/edit trainer
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action'])) {
-    $name = filter_input(INPUT_POST, 'name', FILTER_SANITIZE_STRING);
-    $email = filter_input(INPUT_POST, 'email', FILTER_SANITIZE_EMAIL);
-    $phone = filter_input(INPUT_POST, 'phone', FILTER_SANITIZE_STRING);
-    $specialty = filter_input(INPUT_POST, 'specialty', FILTER_SANITIZE_STRING);
-    $status = filter_input(INPUT_POST, 'status', FILTER_SANITIZE_STRING);
+    $specialization = filter_input(INPUT_POST, 'specialization', FILTER_SANITIZE_STRING);
     $experience_years = filter_input(INPUT_POST, 'experience_years', FILTER_SANITIZE_NUMBER_INT);
     $certifications = filter_input(INPUT_POST, 'certifications', FILTER_SANITIZE_STRING);
     $bio = filter_input(INPUT_POST, 'bio', FILTER_SANITIZE_STRING);
+    $user_id = filter_input(INPUT_POST, 'user_id', FILTER_SANITIZE_NUMBER_INT); // Get user_id from the form
 
+    // Check if the user_id exists in the users table
+    if ($user_id) {
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM users WHERE user_id = ?");
+        $stmt->execute([$user_id]);
+        $userExists = $stmt->fetchColumn();
+    } else {
+        $userExists = false;
+    }
 
-    if ($name && filter_var($email, FILTER_VALIDATE_EMAIL) && preg_match("/^[0-9]{10}$/", $phone) && in_array($status, ['active', 'inactive'])) {
+    if ($specialization && $experience_years !== null && $userExists) {
         // Start transaction
         $pdo->beginTransaction();
         try {
             if ($_POST['action'] == 'add') {
-                // Insert new trainer
-                $stmt = $pdo->prepare("INSERT INTO trainer (name, email, phone, specialization, status, experience_years, certifications, bio) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-                $stmt->execute([$name, $email, $phone, $specialty, $status, $experience_years, $certifications, $bio]);
-                $success = "Trainer added successfully!";
+                // Check if a trainer already exists for this user_id (trainer_id)
+                $stmt = $pdo->prepare("SELECT COUNT(*) FROM trainer WHERE trainer_id = ?");
+                $stmt->execute([$user_id]);
+                $trainerExists = $stmt->fetchColumn();
+
+                if ($trainerExists) {
+                    // Update existing trainer
+                    $stmt = $pdo->prepare("UPDATE trainer SET specialization = ?, experience_years = ?, certifications = ?, bio = ?, user_id = ? WHERE trainer_id = ?");
+                    $stmt->execute([$specialization, $experience_years, $certifications, $bio, $user_id, $user_id]);
+                    $success = "Trainer updated successfully!";
+                } else {
+                    // Insert new trainer
+                    $stmt = $pdo->prepare("INSERT INTO trainer (trainer_id, specialization, experience_years, certifications, bio, user_id) VALUES (?, ?, ?, ?, ?, ?)");
+                    $stmt->execute([$user_id, $specialization, $experience_years, $certifications, $bio, $user_id]);
+                    $success = "Trainer added successfully!";
+                }
             } elseif ($_POST['action'] == 'edit' && isset($_POST['trainer_id'])) {
                 $trainer_id = filter_input(INPUT_POST, 'trainer_id', FILTER_SANITIZE_NUMBER_INT);
                 // Update trainer
-                $stmt = $pdo->prepare("UPDATE trainer SET name = ?, email = ?, phone = ?, specialization = ?, status = ?, experience_years = ?, certifications = ?, bio = ? WHERE trainer_id = ?");
-                $stmt->execute([$name, $email, $phone, $specialty, $status, $experience_years, $certifications, $bio, $trainer_id]);
+                $stmt = $pdo->prepare("UPDATE trainer SET specialization = ?, experience_years = ?, certifications = ?, bio = ?, user_id = ? WHERE trainer_id = ?");
+                $stmt->execute([$specialization, $experience_years, $certifications, $bio, $user_id, $trainer_id]);
                 $success = "Trainer updated successfully!";
             }
             // Commit transaction
@@ -44,6 +69,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action'])) {
         }
     } else {
         $error = "Please provide valid input for all required fields.";
+        if (!$userExists) {
+            $error .= " The selected user does not exist.";
+        }
     }
 }
 
@@ -66,9 +94,14 @@ if (isset($_GET['delete_id'])) {
     }
 }
 
-// Fetch all trainers
+// Fetch all trainers with user names
 try {
-    $stmt = $pdo->query("SELECT * FROM trainer ORDER BY trainer_id DESC");
+    $stmt = $pdo->query("
+        SELECT t.*, u.name AS user_name 
+        FROM trainer t
+        JOIN users u ON t.user_id = u.user_id
+        ORDER BY t.trainer_id DESC
+    ");
     $trainers = $stmt->fetchAll();
 } catch (PDOException $e) {
     $error = "Error fetching trainers: " . $e->getMessage();
@@ -147,14 +180,16 @@ $pdo = null;
                     <h2 class="text-xl font-semibold mb-4 text-primary-color">Add New Trainer</h2>
                     <form method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <input type="hidden" name="action" value="add">
-                        <input type="text" name="name" placeholder="Full Name" class="input-field-dark" required>
-                        <input type="email" name="email" placeholder="Email" class="input-field-dark" required>
-                        <input type="text" name="phone" placeholder="Phone (10 digits)" pattern="[0-9]{10}" class="input-field-dark" required>
-                        <input type="text" name="specialty" placeholder="Specialty" class="input-field-dark" required>
-                        <select name="status" class="input-field-dark">
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
+                        <select name="user_id" class="input-field-dark" required>
+                            <option value="">Select User</option>
+                            <?php foreach ($users as $user): ?>
+                                <option value="<?= htmlspecialchars($user['user_id']) ?>"><?= htmlspecialchars($user['name']) ?></option>
+                            <?php endforeach; ?>
                         </select>
+                        <input type="text" name="specialization" placeholder="Specialization" class="input-field-dark" required>
+                        <input type="number" name="experience_years" placeholder="Experience Years" class="input-field-dark" required>
+                        <input type="text" name="certifications" placeholder="Certifications" class="input-field-dark">
+                        <textarea name="bio" placeholder="Bio" class="input-field-dark"></textarea>
                         <div class="md:col-span-2 text-right">
                             <button type="submit" class="btn-primary-animated">Add Trainer</button>
                         </div>
@@ -167,22 +202,22 @@ $pdo = null;
                         <table class="w-full min-w-[600px] table-dark">
                             <thead class="bg-secondary-bg text-text-light">
                                 <tr>
-                                    <th class="text-left p-4 rounded-tl-lg">Name</th>
-                                    <th class="text-left p-4">Email</th>
-                                    <th class="text-left p-4">Phone</th>
-                                    <th class="text-left p-4">Specialty</th>
-                                    <th class="text-left p-4 rounded-tr-lg">Status</th>
-                                    <th class="text-left p-4">Actions</th>
+                                    <th class="text-left p-4 rounded-tl-lg">Specialization</th>
+                                    <th class="text-left p-4">Experience Years</th>
+                                    <th class="text-left p-4">Certifications</th>
+                                    <th class="text-left p-4">Bio</th>
+                                    <th class="text-left p-4">User </th>
+                                    <th class="text-left p-4 rounded-tr-lg">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <?php foreach ($trainers as $trainer): ?>
                                 <tr class="border-t border-dark-bg hover:bg-dark-bg-light transition-colors duration-200">
-                                    <td class="p-4 text-text-light"><?= htmlspecialchars($trainer['name']) ?></td>
-                                    <td class="p-4 text-text-light"><?= htmlspecialchars($trainer['email']) ?></td>
-                                    <td class="p-4 text-text-light"><?= htmlspecialchars($trainer['phone']) ?></td>
-                                    <td class="p-4 text-text-light"><?= htmlspecialchars($trainer['specialty']) ?></td>
-                                    <td class="p-4 text-text-light"><?= htmlspecialchars($trainer['status']) ?></td>
+                                    <td class="p-4 text-text-light"><?= htmlspecialchars($trainer['specialization']) ?></td>
+                                    <td class="p-4 text-text-light"><?= htmlspecialchars($trainer['experience_years']) ?></td>
+                                    <td class="p-4 text-text-light"><?= htmlspecialchars($trainer['certifications']) ?></td>
+                                    <td class="p-4 text-text-light"><?= htmlspecialchars($trainer['bio']) ?></td>
+                                    <td class="p-4 text-text-light"><?= htmlspecialchars($trainer['user_name']) ?></td>
                                     <td class="p-4">
                                         <a href="?delete_id=<?= $trainer['trainer_id'] ?>" class="text-accent-color hover:text-red-400 transition-colors duration-200 delete-btn" onclick="return confirm('Are you sure you want to delete this trainer? This action cannot be undone.')">Delete</a>
                                     </td>

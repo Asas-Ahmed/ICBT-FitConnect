@@ -4,6 +4,7 @@ require_once '../config/db.php'; // Include database configuration
 
 // Check if the user is logged in
 $isLoggedIn = isset($_SESSION['username']);
+$currentPage = 'pricing';
 ?>
 
 <?php include('../includes/header.php'); ?>

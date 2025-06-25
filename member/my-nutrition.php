@@ -309,10 +309,7 @@ $pdo = null;
                                                 <i class="fas fa-bullseye text-blue-600 mr-2"></i>
                                                 Fitness Goal
                                             </label>
-                                            <input type="text" name="fitness_goal" id="fitness_goal" 
-                                                value="<?php echo htmlspecialchars($member_profile['fitness_goal']); ?>" 
-                                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
-                                                placeholder="e.g., Weight Loss, Muscle Gain, Endurance" required>
+                                            <input type="text" name="fitness_goal" id="fitness_goal" value="Weight Loss" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g., Weight Loss, Muscle Gain, Endurance" required>
                                         </div>
                                         
                                         <div>
@@ -320,15 +317,12 @@ $pdo = null;
                                                 <i class="fas fa-leaf text-green-600 mr-2"></i>
                                                 Dietary Preferences/Restrictions
                                             </label>
-                                            <textarea name="dietary_preferences" id="dietary_preferences" rows="4" 
-                                                    class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
-                                                    placeholder="e.g., Vegetarian, No Dairy, Low Carb, Allergies..."><?php echo htmlspecialchars($member_profile['health_issues']); ?></textarea>
+                                            <textarea name="dietary_preferences" id="dietary_preferences" rows="4" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g., Vegetarian, No Dairy, Low Carb, Allergies...">-</textarea>
                                         </div>
                                     </div>
                                     
                                     <div class="text-center">
-                                        <button type="submit" name="request_nutrition_plan" 
-                                                class="btn-primary2 text-white font-bold py-4 px-8 rounded-lg shadow-lg">
+                                        <button type="submit" name="request_nutrition_plan" class="btn-primary2 text-white font-bold py-4 px-8 rounded-lg shadow-lg">
                                             <i class="fas fa-paper-plane mr-2"></i>
                                             Submit Nutrition Plan Request
                                         </button>

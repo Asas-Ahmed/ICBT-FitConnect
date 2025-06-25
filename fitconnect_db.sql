@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jun 23, 2025 at 09:23 AM
+-- Generation Time: Jun 25, 2025 at 12:07 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -43,7 +43,8 @@ CREATE TABLE `attendance` (
 INSERT INTO `attendance` (`attendance_id`, `member_id`, `class_id`, `date`, `status`, `check_in_time`) VALUES
 (1, 3, 1, '2025-06-20', 'Present', '09:00:00'),
 (2, 3, 2, '2025-06-21', 'Absent', NULL),
-(3, 3, 1, '2025-06-22', 'Excused', '09:15:00');
+(3, 3, 1, '2025-06-22', 'Excused', '09:15:00'),
+(5, 3, 6, '2025-06-25', 'Present', '13:42:15');
 
 -- --------------------------------------------------------
 
@@ -66,7 +67,11 @@ CREATE TABLE `classbooking` (
 INSERT INTO `classbooking` (`booking_id`, `class_id`, `member_id`, `booking_date`, `status`) VALUES
 (1, 1, 3, '2025-06-20 08:00:00', 'booked'),
 (2, 2, 3, '2025-06-21 08:00:00', 'cancelled'),
-(3, 1, 3, '2025-06-22 08:00:00', 'attended');
+(3, 1, 3, '2025-06-22 08:00:00', 'attended'),
+(4, 1, 3, '2025-06-20 08:00:00', 'booked'),
+(5, 2, 3, '2025-06-21 08:00:00', 'cancelled'),
+(6, 1, 3, '2025-06-22 08:00:00', 'attended'),
+(7, 3, 3, '2025-06-22 09:00:00', 'booked');
 
 -- --------------------------------------------------------
 
@@ -92,7 +97,11 @@ CREATE TABLE `classsession` (
 
 INSERT INTO `classsession` (`class_id`, `title`, `description`, `schedule_time`, `trainer_id`, `capacity`, `location`, `status`, `created_on`) VALUES
 (1, 'Yoga Class', 'A relaxing yoga session.', '2025-06-20 09:00:00', 2, 20, 'Studio A', 'scheduled', '2025-06-23 12:48:13'),
-(2, 'HIIT Training', 'High-intensity interval training.', '2025-06-21 09:00:00', 1, 15, 'Gym Floor', 'scheduled', '2025-06-23 12:48:13');
+(2, 'HIIT Training', 'High-intensity interval training.', '2025-06-21 09:00:00', 1, 15, 'Gym Floor', 'scheduled', '2025-06-23 12:48:13'),
+(3, 'Pilates', 'A core strengthening class.', '2025-06-22 10:00:00', 1, 10, 'Studio B', 'scheduled', '2025-06-23 12:48:13'),
+(4, 'Strength Training', 'Build muscle and strength.', '2025-06-23 07:00:00', 2, 12, 'Weight Room', 'scheduled', '2025-06-23 12:48:13'),
+(5, 'Zumba', 'Dance your way to fitness.', '2025-06-24 06:00:00', 1, 25, 'Dance Studio', 'scheduled', '2025-06-23 12:48:13'),
+(6, 'Kickboxing', 'A high-energy workout.', '2025-06-25 08:00:00', 2, 15, 'Gym Floor', 'scheduled', '2025-06-23 12:48:13');
 
 -- --------------------------------------------------------
 
@@ -150,15 +159,16 @@ CREATE TABLE `member` (
   `fitness_goal` varchar(255) DEFAULT NULL,
   `health_issues` text DEFAULT NULL,
   `join_date` date DEFAULT NULL,
-  `user_id` int(11) NOT NULL
+  `user_id` int(11) NOT NULL,
+  `qr_token` varchar(64) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `member`
 --
 
-INSERT INTO `member` (`member_id`, `age`, `gender`, `fitness_goal`, `health_issues`, `join_date`, `user_id`) VALUES
-(3, 21, 'male', 'Weight Loss', '-', '2025-06-14', 3);
+INSERT INTO `member` (`member_id`, `age`, `gender`, `fitness_goal`, `health_issues`, `join_date`, `user_id`, `qr_token`) VALUES
+(3, 21, 'male', 'Weight Loss', 'test', '2025-06-14', 3, 'f69437d3df0f30611b4b77e1184156ac');
 
 -- --------------------------------------------------------
 
@@ -207,7 +217,8 @@ CREATE TABLE `payment` (
 
 INSERT INTO `payment` (`payment_id`, `member_id`, `amount`, `payment_method`, `date`, `status`, `receipt_no`) VALUES
 (1, 3, 5000.00, 'card', '2025-06-01', 'Paid', 'R12345'),
-(2, 3, 2000.00, 'cash', '2025-06-15', 'Paid', 'R12346');
+(2, 3, 2000.00, 'cash', '2025-06-15', 'Paid', 'R12346'),
+(3, 3, 3500.00, 'cash', '2025-06-23', 'Pending', 'REC1750679866538');
 
 -- --------------------------------------------------------
 
@@ -328,7 +339,7 @@ CREATE TABLE `trainer` (
 INSERT INTO `trainer` (`trainer_id`, `specialization`, `experience_years`, `certifications`, `bio`, `user_id`) VALUES
 (1, 'Fitness Trainer', 5, 'Certified Personal Trainer', 'Passionate about helping clients achieve their fitness goals.', 4),
 (2, 'Yoga Instructor', 3, 'Yoga Alliance Certified', 'Specializes in Hatha and Vinyasa yoga.', 5),
-(3, 'Nutrition Coach', 4, 'Certified Nutritionist', 'Focuses on personalized nutrition plans for clients.', 2);
+(3, 'Personal Trainer', 5, 'ACE Certified, NASM Certified', 'Passionate about fitness and helping clients achieve their goals.', 3);
 
 -- --------------------------------------------------------
 
@@ -395,15 +406,21 @@ CREATE TABLE `workoutplan` (
   `start_date` date DEFAULT NULL,
   `end_date` date DEFAULT NULL,
   `status` enum('active','completed','cancelled') DEFAULT 'active',
-  `created_on` datetime DEFAULT current_timestamp()
+  `created_on` datetime DEFAULT current_timestamp(),
+  `updated_on` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `workoutplan`
 --
 
-INSERT INTO `workoutplan` (`plan_id`, `trainer_id`, `member_id`, `plan_title`, `plan_details`, `start_date`, `end_date`, `status`, `created_on`) VALUES
-(1, 1, 3, 'Strength Training Plan', 'A detailed strength training plan.', '2025-06-20', '2025-09-20', 'active', '2025-06-23 12:52:30');
+INSERT INTO `workoutplan` (`plan_id`, `trainer_id`, `member_id`, `plan_title`, `plan_details`, `start_date`, `end_date`, `status`, `created_on`, `updated_on`) VALUES
+(5, 1, 3, 'Beginner Strength Training', '[{\"exercise\":\"Push Up\",\"sets\":\"3\",\"reps\":\"10\"},{\"exercise\":\"Squat\",\"sets\":\"3\",\"reps\":\"15\"},{\"exercise\":\"Plank\",\"sets\":\"3\",\"reps\":\"30 seconds\"}]', '2023-10-01', '2023-10-31', 'active', '2025-06-23 17:56:03', '2025-06-23 19:12:10'),
+(6, 2, 3, 'Advanced Cardio Routine', '[{\"exercise\":\"Running\",\"sets\":\"5\",\"reps\":\"5 minutes\"},{\"exercise\":\"Jump Rope\",\"sets\":\"4\",\"reps\":\"1 minute\"},{\"exercise\":\"Burpees\",\"sets\":\"3\",\"reps\":\"10\"}]', '2023-09-15', '2023-10-15', 'active', '2025-06-23 17:56:03', '2025-06-23 19:12:10'),
+(7, 1, 3, 'Weight Loss Program', '[{\"exercise\":\"Lunges\",\"sets\":\"3\",\"reps\":\"12\"},{\"exercise\":\"Mountain Climbers\",\"sets\":\"4\",\"reps\":\"30 seconds\"},{\"exercise\":\"Sit Up\",\"sets\":\"3\",\"reps\":\"15\"}]', '2023-10-05', '2023-11-05', 'active', '2025-06-23 17:56:03', '2025-06-23 19:12:10'),
+(8, 2, 3, 'Full Body Workout', '[{\"exercise\":\"Deadlift\",\"sets\":\"4\",\"reps\":\"8\"},{\"exercise\":\"Bench Press\",\"sets\":\"4\",\"reps\":\"10\"},{\"exercise\":\"Pull Up\",\"sets\":\"3\",\"reps\":\"5\"}]', '2023-10-10', '2023-11-10', 'active', '2025-06-23 17:56:03', '2025-06-25 09:57:27'),
+(9, 2, 3, 'Flexibility and Mobility', '[{\"exercise\":\"Yoga\",\"sets\":\"3\",\"reps\":\"30 minutes\"},{\"exercise\":\"Dynamic Stretching\",\"sets\":\"3\",\"reps\":\"10\"},{\"exercise\":\"Foam Rolling\",\"sets\":\"3\",\"reps\":\"15 minutes\"}]', '2023-10-12', '2023-11-12', 'active', '2025-06-23 17:56:03', '2025-06-23 19:14:28'),
+(12, 1, 3, 'Powerlifting Program', '[{\"exercise\":\"Squat\",\"sets\":\"5\",\"reps\":\"5\"},{\"exercise\":\"Deadlift\",\"sets\":\"5\",\"reps\":\"5\"},{\"exercise\":\"Bench Press\",\"sets\":\"5\",\"reps\":\"5\"}]', '2023-10-15', '2023-11-15', 'active', '2025-06-23 18:03:08', '2025-06-23 19:12:10');
 
 -- --------------------------------------------------------
 
@@ -472,7 +489,8 @@ ALTER TABLE `goals`
 -- Indexes for table `member`
 --
 ALTER TABLE `member`
-  ADD PRIMARY KEY (`member_id`);
+  ADD PRIMARY KEY (`member_id`),
+  ADD UNIQUE KEY `qr_token` (`qr_token`);
 
 --
 -- Indexes for table `nutrition_plan`
@@ -559,19 +577,19 @@ ALTER TABLE `workouts`
 -- AUTO_INCREMENT for table `attendance`
 --
 ALTER TABLE `attendance`
-  MODIFY `attendance_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `attendance_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `classbooking`
 --
 ALTER TABLE `classbooking`
-  MODIFY `booking_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `booking_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `classsession`
 --
 ALTER TABLE `classsession`
-  MODIFY `class_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `class_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `feedback`
@@ -589,19 +607,19 @@ ALTER TABLE `goals`
 -- AUTO_INCREMENT for table `member`
 --
 ALTER TABLE `member`
-  MODIFY `member_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `member_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `nutrition_plan`
 --
 ALTER TABLE `nutrition_plan`
-  MODIFY `plan_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `plan_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `payment`
 --
 ALTER TABLE `payment`
-  MODIFY `payment_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `payment_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `performance_log`
@@ -625,19 +643,19 @@ ALTER TABLE `rewards`
 -- AUTO_INCREMENT for table `store_products`
 --
 ALTER TABLE `store_products`
-  MODIFY `product_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `product_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `workoutplan`
 --
 ALTER TABLE `workoutplan`
-  MODIFY `plan_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `plan_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `workouts`
@@ -716,12 +734,6 @@ ALTER TABLE `report`
 --
 ALTER TABLE `rewards`
   ADD CONSTRAINT `rewards_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE;
-
---
--- Constraints for table `trainer`
---
-ALTER TABLE `trainer`
-  ADD CONSTRAINT `trainer_ibfk_1` FOREIGN KEY (`trainer_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `trainer_members`

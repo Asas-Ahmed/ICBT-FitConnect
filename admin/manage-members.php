@@ -25,6 +25,30 @@ try {
     error_log("[" . date('Y-m-d H:i:s') . "] MANAGE MEMBERS ERROR: " . $e->getMessage() . PHP_EOL, 3, ERROR_LOG_FILE);
     die("Error loading data: " . $e->getMessage()); // Display the error message
 }
+
+// Handle edit and delete requests
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['edit'])) {
+        // Handle edit
+        $memberId = $_POST['member_id'];
+        $name = $_POST['name'];
+        $email = $_POST['email'];
+        $phone = $_POST['phone'];
+
+        $stmt = $pdo->prepare("UPDATE users SET name = ?, email = ?, phone_number = ? WHERE user_id = ?");
+        $stmt->execute([$name, $email, $phone, $memberId]);
+        header("Location: " . $_SERVER['PHP_SELF']); // Redirect to the same page
+        exit;
+    } elseif (isset($_POST['delete'])) {
+        // Handle delete
+        $memberId = $_POST['member_id'];
+
+        $stmt = $pdo->prepare("DELETE FROM users WHERE user_id = ?");
+        $stmt->execute([$memberId]);
+        header("Location: " . $_SERVER['PHP_SELF']); // Redirect to the same page
+        exit;
+    }
+}
 ?>
 
 <?php include('../includes/header.php'); ?>
@@ -106,8 +130,23 @@ try {
                                 <td><?= htmlspecialchars($member['phone_number']) ?></td>
                                 <td><?= htmlspecialchars($member['created_at']) ?></td>
                                 <td class="action-btns">
-                                    <button>Edit</button>
-                                    <button style="background-color:#e74c3c;">Delete</button>
+                                    <button onclick="toggleEditForm(<?= $member['user_id'] ?>)">Edit</button>
+                                    <form method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this member?');">
+                                        <input type="hidden" name="member_id" value="<?= $member['user_id'] ?>">
+                                        <button type="submit" name="delete" style="background-color:#e74c3c;">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr id="edit-form-<?= $member['user_id'] ?>" class="edit-form">
+                                <td colspan="5">
+                                    <form method="POST">
+                                        <input type="hidden" name="member_id" value="<?= $member['user_id'] ?>">
+                                        <input type="text" name="name" value="<?= htmlspecialchars($member['name']) ?>" required>
+                                        <input type="email" name="email" value="<?= htmlspecialchars($member['email']) ?>" required>
+                                        <input type="text" name="phone" value="<?= htmlspecialchars($member['phone_number']) ?>" required>
+                                        <button type="submit" name="edit">Save</button>
+                                        <button type="button" onclick="toggleEditForm(<?= $member['user_id'] ?>)">Cancel</button>
+                                    </form>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
@@ -144,7 +183,7 @@ try {
                 <p>No trainer assignments found.</p>
                 <?php endif; ?>
             </section>
-        </main>   
+        </main>
 
         <!-- Back to top button -->
         <?php include('../includes/back-to-top.php'); ?>
@@ -211,6 +250,18 @@ try {
             window.location.reload();
             }
         });
+    </script>
+
+    <script>
+        function toggleEditForm(memberId) {
+            const form = document.getElementById('edit-form-' + memberId);
+            if (form.style.display === 'table-row') {
+                form.style.display = 'none';
+            } else {
+                form.style.display = 'table-row';
+                form.classList.add('fade-in');
+            }
+        }
     </script>
 </body>
 </html>

@@ -73,7 +73,16 @@ checkRole(['member']);
                         echo "<h2>Welcome back, $userName!</h2>";
                         echo "<p>Let’s crush those fitness goals together. Stay motivated and keep moving!</p>";
                     ?>
+
                     <div class="member-dashboard">
+                        <!-- QR Code Card -->
+                        <div class="qr-card">
+                            <i class="fas fa-qrcode fa-3x" style="color: #ffffff;"></i>
+                            <h3>My QR Code</h3>
+                            <p>Scan this QR at the gym to check in instantly.</p>
+                            <a href="my-qr-code.php">View QR</a>
+                        </div>
+
                         <div class="card">
                             <i class="fas fa-dumbbell fa-2x" style="color:#007bff;"></i>
                             <h3>My Workout</h3>

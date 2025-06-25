@@ -207,7 +207,6 @@ h2, p {
 /* Status Badges */
 .status-paid {
   background-color: var(--success-border);
-  color: var(--text-light);
 }
 
 .status-pending {

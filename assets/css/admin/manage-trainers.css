@@ -318,3 +318,7 @@ html::-webkit-scrollbar-thumb:hover {
 .alert-success, .alert-error, .card-on-dark.animate-fade-in-up, .card-on-dark.animate-fade-in {
     opacity: 0;
 }
+
+.max-w-4xl {
+    padding: 70px 20px 0 120px;
+}

@@ -3,6 +3,90 @@ session_start();
 require_once '../config/db.php'; // Proper PDO config with error logging
 include('../includes/session-check.php');
 checkRole(['admin']); // Only admins allowed
+
+// Handle the update action
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update') {
+    $payment_id = $_POST['payment_id'];
+    $status = $_POST['status'];
+
+    try {
+        $update_sql = "UPDATE payment SET status = :status WHERE payment_id = :payment_id";
+        $update_stmt = $pdo->prepare($update_sql);
+        $update_stmt->bindParam(':status', $status);
+        $update_stmt->bindParam(':payment_id', $payment_id);
+        $update_stmt->execute();
+
+        // Optionally, set a success message
+        $_SESSION['success_message'] = "Payment status updated successfully.";
+    } catch (PDOException $e) {
+        // Handle error
+        $_SESSION['error_message'] = "Error updating payment status: " . $e->getMessage();
+    }
+}
+
+// Initialize filter date variable
+$filter_date = isset($_GET['date']) ? $_GET['date'] : '';
+
+// Handle the record payment action
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'record_payment') {
+    $member_id = $_POST['member_id'];
+    $amount = $_POST['amount'];
+    $date = date('Y-m-d');
+
+    try {
+        $insert_sql = "INSERT INTO payment (member_id, amount, date, status) VALUES (:member_id, :amount, :date, 'Pending')";
+        $insert_stmt = $pdo->prepare($insert_sql);
+        $insert_stmt->bindParam(':member_id', $member_id);
+        $insert_stmt->bindParam(':amount', $amount);
+        $insert_stmt->bindParam(':date', $date);
+        $insert_stmt->execute();
+
+        // Optionally, set a success message
+        $_SESSION['success_message'] = "Payment recorded successfully.";
+    } catch (PDOException $e) {
+        // Handle error
+        $_SESSION['error_message'] = "Error recording payment: " . $e->getMessage();
+    }
+}
+
+// Fetch payment records from the database with filtering
+try {
+    $sql = "SELECT p.payment_id, p.amount, p.date, p.status, u.name AS member_name 
+            FROM payment p 
+            JOIN member m ON p.member_id = m.member_id 
+            JOIN users u ON m.user_id = u.user_id";
+
+    // Add filtering condition if a date is provided
+    if (!empty($filter_date)) {
+        $sql .= " WHERE p.date = :filter_date";
+    }
+
+    $stmt = $pdo->prepare($sql);
+
+    // Bind the filter date parameter if it exists
+    if (!empty($filter_date)) {
+        $stmt->bindParam(':filter_date', $filter_date);
+    }
+
+    $stmt->execute();
+    $payment_records = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    echo 'Query failed: ' . $e->getMessage();
+    $payment_records = []; // Ensure $payment_records is an empty array on error
+}
+
+// Fetch members for the dropdown
+try {
+    $members_sql = "SELECT m.member_id, u.name 
+                    FROM member m 
+                    JOIN users u ON m.user_id = u.user_id";
+    $members_stmt = $pdo->prepare($members_sql);
+    $members_stmt->execute();
+    $members = $members_stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    echo 'Query failed: ' . $e->getMessage();
+    $members = [];
+}
 ?>
 
 <?php include('../includes/header.php'); ?>
@@ -63,7 +147,7 @@ checkRole(['admin']); // Only admins allowed
 
         <main class="bg-light-bg font-sans min-h-screen">
             <!-- Header -->
-             <header class="gradient-bg text-white shadow-lg">
+            <header class="gradient-bg text-white shadow-lg">
                 <div class="container mx-auto px-6 py-4">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center space-x-3">
@@ -84,35 +168,39 @@ checkRole(['admin']); // Only admins allowed
                 <div id="successAlert" class="hidden alert-success p-4 mb-6 rounded-r-lg shadow-md">
                     <div class="flex items-center">
                         <i class="fas fa-check-circle mr-3"></i>
-                        <span id="successMessage"></span>
+                        <span id="successMessage"><?= isset($_SESSION['success_message']) ? $_SESSION['success_message'] : '' ?></span>
                     </div>
                 </div>
                 
                 <div id="errorAlert" class="hidden alert-error p-4 mb-6 rounded-r-lg shadow-md">
                     <div class="flex items-center">
                         <i class="fas fa-exclamation-circle mr-3"></i>
-                        <span id="errorMessage"></span>
+                        <span id="errorMessage"><?= isset($_SESSION['error_message']) ? $_SESSION['error_message'] : '' ?></span>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-                    <div class="bg-card-bg rounded-xl card-shadow"> <div class="gradient-card-header text-white p-6"> <div class="flex items-center space-x-3">
+                    <div class="bg-card-bg rounded-xl card-shadow">
+                        <div class="gradient-card-header text-white p-6">
+                            <div class="flex items-center space-x-3">
                                 <i class="fas fa-filter text-xl"></i>
                                 <h2 class="text-xl font-semibold">Filter Payments</h2>
                             </div>
                         </div>
                         <div class="p-6">
-                            <form method="GET" action="manage_payments.php">
+                            <form method="GET" action="">
                                 <div class="space-y-4">
                                     <div class="space-y-2">
-                                        <label for="date" class="block text-sm font-medium text-text-dark"> <i class="fas fa-calendar-day mr-2 text-gray-400"></i>Date
+                                        <label for="date" class="block text-sm font-medium text-text-dark">
+                                            <i class="fas fa-calendar-day mr-2 text-gray-400"></i>Date
                                         </label>
-                                        <input type="date" name="date" id="date" value="<?= $filter_date ?>"
+                                        <input type="date" name="date" id="date" value="<?= htmlspecialchars($filter_date) ?>"
                                             class="w-full px-4 py-3 border border-gray-300 rounded-lg input-focus transition-all">
                                     </div>
                                     
                                     <div class="pt-2">
-                                        <button type="submit" class="btn-primary2 text-white px-6 py-3 rounded-lg font-medium w-full"> <i class="fas fa-search mr-2"></i>Apply Filters
+                                        <button type="submit" class="btn-primary2 text-white px-6 py-3 rounded-lg font-medium w-full">
+                                            <i class="fas fa-search mr-2"></i>Apply Filters
                                         </button>
                                     </div>
                                 </div>
@@ -120,33 +208,36 @@ checkRole(['admin']); // Only admins allowed
                         </div>
                     </div>
                     
-                    <div class="bg-card-bg rounded-xl card-shadow"> 
-                        <div class="gradient-card-header-alt text-white p-6"> 
+                    <div class="bg-card-bg rounded-xl card-shadow">
+                        <div class="gradient-card-header-alt text-white p-6">
                             <div class="flex items-center space-x-3">
                                 <i class="fas fa-user-plus text-xl"></i>
                                 <h2 class="text-xl font-semibold">Record Payment</h2>
                             </div>
                         </div>
                         <div class="p-6">
-                            <form method="POST" action="manage_payments.php">
+                            <form method="POST" action="">
                                 <input type="hidden" name="action" value="record_payment">
                                 <div class="space-y-3">
                                     <div class="space-y-1">
-                                        <label for="member_id" class="block text-sm text-text-dark">Member</label> <select name="member_id" id="member_id" required
+                                        <label for="member_id" class="block text-sm text-text-dark">Member</label>
+                                        <select name="member_id" id="member_id" required
                                                 class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus transition-all">
                                             <option value="">Select Member</option>
                                             <?php foreach ($members as $member): ?>
-                                                <option value="<?= $member['user_id'] ?>"><?= htmlspecialchars($member['name']) ?></option>
+                                                <option value="<?= $member['member_id'] ?>"><?= htmlspecialchars($member['name']) ?></option>
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
                                     
                                     <div class="space-y-1">
-                                        <label for="amount" class="block text-sm text-text-dark">Amount</label> <input type="number" name="amount" id="amount" required
+                                        <label for="amount" class="block text-sm text-text-dark">Amount</label>
+                                        <input type="number" name="amount" id="amount" required
                                             class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus transition-all" step="0.01">
                                     </div>
                                     
-                                    <button type="submit" class="btn-primary2 text-white px-6 py-3 rounded-lg font-medium w-full mt-2"> <i class="fas fa-check-circle mr-2"></i>Record Payment
+                                    <button type="submit" class="btn-primary2 text-white px-6 py-3 rounded-lg font-medium w-full mt-2">
+                                        <i class="fas fa-check-circle mr-2"></i>Record Payment
                                     </button>
                                 </div>
                             </form>
@@ -164,7 +255,8 @@ checkRole(['admin']); // Only admins allowed
                             <div class="flex items-center space-x-4">
                                 <div class="relative">
                                     <input type="text" id="searchPayments" placeholder="Search records..."
-                                        class="px-4 py-2 rounded-lg text-text-dark pl-10 w-64"> <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                                        class="px-4 py-2 rounded-lg text-text-dark pl-10 w-64">
+                                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
                                 </div>
                             </div>
                         </div>
@@ -173,22 +265,28 @@ checkRole(['admin']); // Only admins allowed
                     <div class="p-6 bg-light-bg">
                         <div id="noPayments" class="text-center py-12 hidden">
                             <i class="fas fa-calendar-times text-6xl text-gray-300 mb-4"></i>
-                            <p class="text-xl text-text-dark">No payment records found</p> <p class="text-gray-400">Try adjusting your filters or record payments</p>
+                            <p class="text-xl text-text-dark">No payment records found</p>
+                            <p class="text-gray-400">Try adjusting your filters or record payments</p>
                         </div>
 
                         <div id="paymentsTable" class="overflow-x-auto">
                             <table class="min-w-full">
                                 <thead>
                                     <tr class="border-b border-gray-200">
-                                        <th class="text-left py-4 px-4 font-semibold text-text-dark"> <i class="fas fa-user mr-2"></i>Member
+                                        <th class="text-left py-4 px-4 font-semibold text-text-dark">
+                                            <i class="fas fa-user mr-2"></i>Member
                                         </th>
-                                        <th class="text-left py-4 px-4 font-semibold text-text-dark"> <i class="fas fa-calendar-day mr-2"></i>Date
+                                        <th class="text-left py-4 px-4 font-semibold text-text-dark">
+                                            <i class="fas fa-calendar-day mr-2"></i>Date
                                         </th>
-                                        <th class="text-left py-4 px-4 font-semibold text-text-dark"> <i class="fas fa-dollar-sign mr-2"></i>Amount
+                                        <th class="text-left py-4 px-4 font-semibold text-text-dark">
+                                            <i class="fas fa-dollar-sign mr-2"></i>Amount
                                         </th>
-                                        <th class="text-left py-4 px-4 font-semibold text-text-dark"> <i class="fas fa-check-circle mr-2"></i>Status
+                                        <th class="text-left py-4 px-4 font-semibold text-text-dark">
+                                            <i class="fas fa-check-circle mr-2"></i>Status
                                         </th>
-                                        <th class="text-right py-4 px-4 font-semibold text-text-dark">Actions</th> </tr>
+                                        <th class="text-right py-4 px-4 font-semibold text-text-dark">Actions</th>
+                                    </tr>
                                 </thead>
                                 <tbody id="paymentsTableBody">
                                     <?php if (empty($payment_records)): ?>
@@ -201,11 +299,14 @@ checkRole(['admin']); // Only admins allowed
                                         <?php foreach ($payment_records as $record): ?>
                                             <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
                                                 <td class="py-4 px-4">
-                                                    <p class="font-semibold text-text-dark"><?= htmlspecialchars($record['member_name']) ?></p> </td>
+                                                    <p class="font-semibold text-text-dark"><?= htmlspecialchars($record['member_name']) ?></p>
+                                                </td>
                                                 <td class="py-4 px-4">
-                                                    <p class="text-text-dark"><?= date('M j, Y', strtotime($record['date'])) ?></p> </td>
+                                                    <p class="text-text-dark"><?= date('M j, Y', strtotime($record['date'])) ?></p>
+                                                </td>
                                                 <td class="py-4 px-4">
-                                                    <p class="text-text-dark"><?= number_format($record['amount'], 2) ?></p> </td>
+                                                    <p class="text-text-dark"><?= number_format($record['amount'], 2) ?></p>
+                                                </td>
                                                 <td class="py-4 px-4">
                                                     <span class="status-<?= strtolower($record['status']) ?> px-3 py-1 rounded-full text-sm font-medium">
                                                         <?= $record['status'] ?>
@@ -214,7 +315,8 @@ checkRole(['admin']); // Only admins allowed
                                                 <td class="py-4 px-4 text-right">
                                                     <div class="flex justify-end space-x-2">
                                                         <button onclick="editPayment(<?= $record['payment_id'] ?>, '<?= $record['status'] ?>')"
-                                                                class="text-primary-color hover:bg-primary-color hover:bg-opacity-10 p-2 rounded-lg transition-all"> <i class="fas fa-edit"></i>
+                                                                class="text-primary-color hover:bg-primary-color hover:bg-opacity-10 p-2 rounded-lg transition-all">
+                                                            <i class="fas fa-edit"></i>
                                                         </button>
                                                     </div>
                                                 </td>
@@ -229,7 +331,9 @@ checkRole(['admin']); // Only admins allowed
             </div>
 
             <div id="editPaymentModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
-                <div class="bg-card-bg rounded-xl card-shadow max-w-md w-full mx-4"> <div class="gradient-card-header text-white p-6"> <div class="flex items-center justify-between">
+                <div class="bg-card-bg rounded-xl card-shadow max-w-md w-full mx-4">
+                    <div class="gradient-card-header text-white p-6">
+                        <div class="flex items-center justify-between">
                             <div class="flex items-center space-x-3">
                                 <i class="fas fa-edit text-xl"></i>
                                 <h2 class="text-xl font-semibold">Update Payment</h2>
@@ -240,13 +344,14 @@ checkRole(['admin']); // Only admins allowed
                         </div>
                     </div>
                     <div class="p-6 bg-light-bg">
-                        <form method="POST" action="manage_payments.php">
+                        <form method="POST" action="">
                             <input type="hidden" name="action" value="update">
                             <input type="hidden" name="payment_id" id="edit_payment_id">
                             
                             <div class="space-y-4">
                                 <div class="space-y-2">
-                                    <label class="block text-sm font-medium text-text-dark"> <i class="fas fa-check-circle mr-2 text-gray-400"></i>Status
+                                    <label class="block text-sm font-medium text-text-dark">
+                                        <i class="fas fa-check-circle mr-2 text-gray-400"></i>Status
                                     </label>
                                     <select name="status" id="edit_status"
                                             class="w-full px-4 py-3 border border-gray-300 rounded-lg input-focus transition-all" required>
@@ -261,7 +366,8 @@ checkRole(['admin']); // Only admins allowed
                                             class="px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-all">
                                         Cancel
                                     </button>
-                                    <button type="submit" class="btn-primary text-white px-6 py-2 rounded-lg font-medium"> <i class="fas fa-save mr-2"></i>Update
+                                    <button type="submit" class="btn-primary text-white px-6 py-2 rounded-lg font-medium">
+                                        <i class="fas fa-save mr-2"></i>Update
                                     </button>
                                 </div>
                             </div>
@@ -269,7 +375,7 @@ checkRole(['admin']); // Only admins allowed
                     </div>
                 </div>
             </div>
-        </main>        
+        </main>
         <!-- Back to top button -->
         <?php include('../includes/back-to-top.php'); ?>
     </div>
@@ -355,6 +461,24 @@ checkRole(['admin']); // Only admins allowed
                 document.getElementById('errorAlert').classList.add('hidden');
             }, 5000);
         <?php endif; ?>
+    </script>
+
+    <script>
+        function editPayment(paymentId, status) {
+            // Set the payment ID in the hidden input field
+            document.getElementById('edit_payment_id').value = paymentId;
+
+            // Set the status in the dropdown
+            document.getElementById('edit_status').value = status;
+
+            // Show the modal
+            document.getElementById('editPaymentModal').classList.remove('hidden');
+        }
+
+        function closePaymentModal() {
+            // Hide the modal
+            document.getElementById('editPaymentModal').classList.add('hidden');
+        }
     </script>
 </body>
 </html>

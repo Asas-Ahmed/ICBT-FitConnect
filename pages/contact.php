@@ -2,6 +2,8 @@
 session_start();
 require_once '../config/db.php'; // PDO database connection
 
+$currentPage = 'contact';
+
 // Initialize error/success to empty — will be replaced by session if set
 $error = $_SESSION['error'] ?? "";
 $success = $_SESSION['success'] ?? "";

@@ -117,7 +117,7 @@ try {
             u.email as member_email
         FROM payment p
         JOIN member m ON p.member_id = m.member_id
-        JOIN users u ON m.member_id = u.user_id
+        JOIN users u ON m.user_id = u.user_id
         ORDER BY p.date DESC
     ";
     $payments = $pdo->query($payments_query)->fetchAll();
@@ -133,31 +133,13 @@ try {
             u.name, 
             u.email
         FROM member m 
-        JOIN users u ON m.member_id = u.user_id 
+        JOIN users u ON m.user_id = u.user_id 
         WHERE u.status = 'active'
         ORDER BY u.name ASC
     ";
     $members = $pdo->query($members_query)->fetchAll();
 } catch (PDOException $e) {
     $error = "Error fetching members: " . $e->getMessage();
-}
-
-// Fetch Recent Activity
-try {
-    $recent_activity = $pdo->query("
-        SELECT 
-            p.receipt_no,
-            u.name as member_name,
-            p.amount,
-            p.status
-        FROM payment p
-        JOIN member m ON p.member_id = m.member_id
-        JOIN users u ON m.member_id = u.user_id
-        ORDER BY p.date DESC
-        LIMIT 5
-    ")->fetchAll();
-} catch (PDOException $e) {
-    $recent_activity = [];
 }
 ?>
 
@@ -394,6 +376,12 @@ try {
                                             </button>
                                         </div>
                                     </form>
+                                    <?php if ($success): ?>
+                                        <div class="alert alert-success mt-3"><?= htmlspecialchars($success) ?></div>
+                                    <?php endif; ?>
+                                    <?php if ($error): ?>
+                                        <div class="alert alert-danger mt-3"><?= htmlspecialchars($error) ?></div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </div>
@@ -708,6 +696,13 @@ try {
             window.location.reload();
             }
         });
+    </script>
+
+    <script>
+        function updateAmount(selectElement) {
+            const amountInput = document.getElementById('amount');
+            amountInput.value = selectElement.value; // Set the amount based on the selected plan
+        }
     </script>
 </body>
 </html>

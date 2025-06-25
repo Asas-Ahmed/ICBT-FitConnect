@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once '../config/db.php';
+require_once '../config/db.php'; // or your db connection file
 
 // Redirect logged-in users
 if (isset($_SESSION['user_id'])) {
@@ -58,42 +58,52 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             die("Connection failed: " . $conn->connect_error);
         }
 
-        // Check if email exists
-        $checkEmailQuery = "SELECT * FROM users WHERE email = ?";
-        $stmt = $conn->prepare($checkEmailQuery);
-        $stmt->bind_param("s", $email);
-        $stmt->execute();
-        $result = $stmt->get_result();
+        // Begin transaction
+        $conn->begin_transaction();
 
-        if ($result->num_rows > 0) {
-            $error = "An account with this email already exists.";
-        } else {
+        try {
+            // Check if email exists
+            $checkEmailQuery = "SELECT * FROM users WHERE email = ?";
+            $stmt = $conn->prepare($checkEmailQuery);
+            $stmt->bind_param("s", $email);
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            if ($result->num_rows > 0) {
+                throw new Exception("An account with this email already exists.");
+            }
+
             // Insert into users
             $insertQuery = "INSERT INTO users (name, email, password, phone_number, role) VALUES (?, ?, ?, ?, 'member')";
             $stmt = $conn->prepare($insertQuery);
             $stmt->bind_param("ssss", $name, $email, $password, $phoneNumber);
 
-            if ($stmt->execute()) {
-                // Get new user_id
-                $newUserId = $conn->insert_id;
-
-                // Insert into member with same id
-                $insertMemberQuery = "INSERT INTO member (member_id, join_date) VALUES (?, CURDATE())";
-                $stmt2 = $conn->prepare($insertMemberQuery);
-                $stmt2->bind_param("i", $newUserId);
-
-                if ($stmt2->execute()) {
-                    $success = "Registration successful! You can now log in.";
-                } else {
-                    $error = "User created but failed to create member profile: " . $stmt2->error;
-                    // Optionally rollback user insertion here if needed
-                }
-                $stmt2->close();
-            } else {
-                $error = "Error during registration: " . $stmt->error;
+            if (!$stmt->execute()) {
+                throw new Exception("Error during user registration: " . $stmt->error);
             }
+
+            $newUserId = $conn->insert_id;
+
+            // Insert into member with both member_id and user_id
+            $insertMemberQuery = "INSERT INTO member (member_id, join_date, user_id) VALUES (?, CURDATE(), ?)";
+            $stmt2 = $conn->prepare($insertMemberQuery);
+            $stmt2->bind_param("ii", $newUserId, $newUserId);
+
+            if (!$stmt2->execute()) {
+                throw new Exception("User created but failed to create member profile: " . $stmt2->error);
+            }
+
+            $conn->commit();
+
+            $success = "Registration successful! You can now log in.";
+
+            $stmt2->close();
+            $stmt->close();
+        } catch (Exception $e) {
+            $conn->rollback();
+            $error = $e->getMessage();
         }
-        $stmt->close();
+
         $conn->close();
     }
 }

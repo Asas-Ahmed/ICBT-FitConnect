@@ -139,7 +139,7 @@ try {
                                 <?php foreach ($workouts as $workout): ?>
                                 <tr>
                                     <td data-label="Date"><?= htmlspecialchars($workout['workout_date']) ?></td>
-                                    <td data-label="Activity"><?= htmlspecialchars($workout['activity']) ?></td>
+                                    <td data-label="Activity"><?= htmlspecialchars($workout['activity'] ?? 'N/A') ?></td>
                                     <td data-label="Duration"><?= htmlspecialchars($workout['duration']) ?></td>
                                     <td data-label="Calories"><?= htmlspecialchars($workout['calories_burned']) ?></td>
                                 </tr>
@@ -157,7 +157,7 @@ try {
                         <ul>
                             <?php foreach ($goals as $goal): ?>
                                 <li>
-                                    <strong><?= htmlspecialchars($goal['goal_title']) ?>:</strong>
+                                    <strong><?= htmlspecialchars($goal['goal_title'] ?? 'Untitled Goal') ?>:</strong>
                                     <?= htmlspecialchars($goal['goal_description']) ?><br>
                                     <em>Target Date:</em> <?= htmlspecialchars($goal['target_date']) ?>
                                 </li>

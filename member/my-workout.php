@@ -5,21 +5,47 @@ require_once '../config/db.php'; // Include PDO config
 include('../includes/session-check.php');
 checkRole(['member']);
 
-// Initialize $plan safely to avoid warnings
+// Initialize variables safely to avoid warnings
 $plan = null;
+$workouts = [];
 
-// Get member_id from URL, or 0 if not provided or invalid
-$member_id = isset($_GET['member_id']) ? intval($_GET['member_id']) : 0;
+// Get member_id from session, or 0 if not set
+$member_id = isset($_SESSION['user_id']) ? intval($_SESSION['user_id']) : 0;
 
-// Initialize trainer name (if you want to show)
+// Initialize trainer details
 $trainer_name = null;
+$trainer_specialization = null;
+$trainer_experience = null;
+$trainer_certifications = null;
+$trainer_bio = null;
 
 if ($member_id > 0) {
     try {
+        // Prepare and execute query to get the trainer details
+        $sql = "SELECT t.*, u.name AS trainer_name 
+                FROM trainer t
+                LEFT JOIN users u ON t.user_id = u.user_id
+                WHERE t.user_id = :user_id";
+        
+        // Prepare statement using PDO
+        $stmt = $pdo->prepare($sql);
+        $stmt->bindParam(':user_id', $member_id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        // Fetch trainer result
+        $trainer = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($trainer) {
+            $trainer_name = $trainer['trainer_name'];
+            $trainer_specialization = $trainer['specialization'];
+            $trainer_experience = $trainer['experience_years'];
+            $trainer_certifications = $trainer['certifications'];
+            $trainer_bio = $trainer['bio'];
+        }
+
         // Prepare and execute query to get the active workout plan
-        $sql = "SELECT wp.*, t.name AS trainer_name 
+        $sql = "SELECT wp.* 
                 FROM workoutplan wp
-                LEFT JOIN trainers t ON wp.trainer_id = t.id
                 WHERE wp.member_id = :member_id AND wp.status = 'active'
                 ORDER BY wp.created_on DESC
                 LIMIT 1";
@@ -29,28 +55,40 @@ if ($member_id > 0) {
         $stmt->bindParam(':member_id', $member_id, PDO::PARAM_INT);
         $stmt->execute();
 
-        // Fetch result
-        $plan = $stmt->fetch();
+        // Fetch workout plan result
+        $plan = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($plan) {
-            $trainer_name = $plan['trainer_name'];
-        }
+        // Prepare and execute query to get workouts for the member
+        $sql = "SELECT * 
+                FROM workouts 
+                WHERE user_id = :user_id 
+                ORDER BY workout_date DESC";
+        
+        // Prepare statement using PDO
+        $stmt = $pdo->prepare($sql);
+        $stmt->bindParam(':user_id', $member_id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        // Fetch all workouts
+        $workouts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     } catch (PDOException $e) {
         // Log the error message
         error_log("[" . date('Y-m-d H:i:s') . "] DB ERROR: " . $e->getMessage() . PHP_EOL, 3, ERROR_LOG_FILE);
         
-        // Optionally, handle errors gracefully
-        die("Sorry, we are experiencing technical issues. Please try again later.");
+        // Display a generic error message
+        die("Database error. Please try again later.");
     }
+} else {
+    die("Member ID is not valid.");
 }
 ?>
 
 <?php include('../includes/header.php'); ?>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
-    <link href="<?php echo BASE_URL; ?>assets/css/member/my-workout.css" rel="stylesheet">
-    <title>User Workout Plan< | Member</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+<link href="<?php echo BASE_URL; ?>assets/css/member/my-workout.css" rel="stylesheet">
+<title>User Workout Plan | Member</title>
 </head>
 
 <body>
@@ -125,48 +163,91 @@ if ($member_id > 0) {
 
                         <?php if ($member_id <= 0): ?>
                             <div class="text-center text-red-600 font-semibold py-12">
-                                <p>No member selected. Please provide a valid member ID.</p>
+                                <p>No member selected. Please log in to access your workout plan.</p>
                             </div>
-                        <?php elseif (!$plan): ?>
+                        <?php elseif (!$trainer_name): ?>
                             <div class="text-center text-gray-600 py-12">
-                                <p class="text-xl font-semibold">No active workout plan found for this member.</p>
+                                <p class="text-xl font-semibold">No trainer found for this member.</p>
                             </div>
                         <?php else: ?>
                             <div class="mb-6 fade-in-up">
-                                <h2 class="text-2xl font-semibold text-blue-800"><?= htmlspecialchars($plan['plan_title']) ?></h2>
-                                <p class="text-gray-600 mt-1"><strong>Duration:</strong> <?= htmlspecialchars($plan['start_date']) ?> to <?= htmlspecialchars($plan['end_date']) ?></p>
-                                <?php if ($trainer_name): ?>
-                                    <p class="text-gray-600 mt-1"><strong>Trainer:</strong> <?= htmlspecialchars($trainer_name) ?></p>
-                                <?php endif; ?>
+                                <h2 class="text-2xl font-semibold text-blue-800"><?= htmlspecialchars($trainer_name) ?></h2>
+                                <p class="text-gray-600 mt-1"><strong>Specialization:</strong> <?= htmlspecialchars($trainer_specialization) ?></p>
+                                <p class="text-gray-600 mt-1"><strong>Experience:</strong> <?= htmlspecialchars($trainer_experience) ?> years</p>
+                                <p class="text-gray-600 mt-1"><strong>Certifications:</strong> <?= htmlspecialchars($trainer_certifications) ?></p>
+                                <p class="text-gray-600 mt-1"><strong>Bio:</strong> <?= htmlspecialchars($trainer_bio) ?></p>
                             </div>
+                        <?php endif; ?>
 
-                            <?php
-                            $details = json_decode($plan['plan_details'], true);
-                            if (json_last_error() === JSON_ERROR_NONE && is_array($details)):
-                            ?>
-                                <div class="overflow-x-auto">
-                                    <table class="min-w-full text-center border border-gray-200 shadow-sm fade-in-up">
-                                        <thead class="bg-blue-600 text-white">
-                                            <tr>
-                                                <th class="py-3 px-4">Exercise</th>
-                                                <th class="py-3 px-4">Sets</th>
-                                                <th class="py-3 px-4">Reps</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="text-gray-700">
-                                            <?php foreach ($details as $exercise): ?>
-                                                <tr class="border-t animate__animated animate__fadeInUp">
-                                                    <td class="py-3 px-4"><?= htmlspecialchars($exercise['exercise'] ?? '-') ?></td>
-                                                    <td class="py-3 px-4"><?= htmlspecialchars($exercise['sets'] ?? '-') ?></td>
-                                                    <td class="py-3 px-4"><?= htmlspecialchars($exercise['reps'] ?? '-') ?></td>
+                        <?php if ($plan): ?>
+                            <div class="mb-6 fade-in-up">
+                                <h2 class="text-2xl font-semibold text-blue-800">Your Workout Plan</h2>
+                                <p class="text-gray-600 mt-1"><strong>Plan Title:</strong> <?= htmlspecialchars($plan['plan_title']) ?></p>
+                                <p class="text-gray-600 mt-1"><strong>Duration:</strong> <?= htmlspecialchars($plan['start_date']) ?> to <?= htmlspecialchars($plan['end_date']) ?></p>
+                                
+                                <?php
+                                // Decode the JSON plan details
+                                $plan_details = json_decode($plan['plan_details'], true);
+                                ?>
+                                
+                                <h3 class="text-lg font-semibold mt-4">Exercises:</h3>
+                                <table class="min-w-full text-center border border-gray-200 shadow-sm">
+                                    <thead class="bg-blue-600 text-white">
+                                        <tr>
+                                            <th class="py-3 px-4">Exercise</th>
+                                            <th class="py-3 px-4">Sets</th>
+                                            <th class="py-3 px-4">Reps</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-gray-700">
+                                        <?php if (!empty($plan_details)): ?>
+                                            <?php foreach ($plan_details as $exercise): ?>
+                                                <tr class="border-t">
+                                                    <td class="py-3 px-4"><?= htmlspecialchars($exercise['exercise']) ?></td>
+                                                    <td class="py-3 px-4"><?= htmlspecialchars($exercise['sets']) ?></td>
+                                                    <td class="py-3 px-4"><?= htmlspecialchars($exercise['reps']) ?></td>
                                                 </tr>
                                             <?php endforeach; ?>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            <?php else: ?>
-                                <p class="text-red-600 font-medium mt-4">Workout plan format is invalid or not structured as expected.</p>
-                            <?php endif; ?>
+                                        <?php else: ?>
+                                            <tr>
+                                                <td colspan="3" class="py-3 px-4 text-gray-600">No exercises found in the workout plan.</td>
+                                            </tr>
+                                        <?php endif; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php else: ?>
+                            <div class="text-center text-gray-600 py-12">
+                                <p class="text-xl font-semibold">No active workout plan found for this member.</p>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if (!empty($workouts)): ?>
+                            <div class="mb-6 fade-in-up">
+                                <h2 class="text-2xl font-semibold text-blue-800">Your Workouts</h2>
+                                <table class="min-w-full text-center border border-gray-200 shadow-sm">
+                                    <thead class="bg-blue-600 text-white">
+                                        <tr>
+                                            <th class="py-3 px-4">Workout Date</th>
+                                            <th class="py-3 px-4">Duration (minutes)</th>
+                                            <th class="py-3 px-4">Calories Burned</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-gray-700">
+                                        <?php foreach ($workouts as $workout): ?>
+                                            <tr class="border-t">
+                                                <td class="py-3 px-4"><?= htmlspecialchars($workout['workout_date']) ?></td>
+                                                <td class="py-3 px-4"><?= htmlspecialchars($workout['duration']) ?></td>
+                                                <td class="py-3 px-4"><?= htmlspecialchars($workout['calories_burned']) ?></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php else: ?>
+                            <div class="text-center text-gray-600 py-12">
+                                <p class="text-xl font-semibold">No workouts recorded for this member.</p>
+                            </div>
                         <?php endif; ?>
 
                         <div class="mt-10 text-center">

@@ -442,3 +442,88 @@ tr:hover {
         font-size: 12px;
     }
 }
+
+/* Edit Form Animation */
+.edit-form {
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+}
+
+.edit-form.fade-in {
+    opacity: 1;
+}
+
+/* Input Fields */
+.edit-form input[type="text"],
+.edit-form input[type="email"] {
+    padding: 10px;
+    border: 1px solid var(--primary-color);
+    border-radius: 5px;
+    width: calc(100% - 22px); /* Adjust for padding */
+    margin-bottom: 10px;
+}
+
+/* Button Styles */
+.btn-primary {
+    background-color: var(--primary-color);
+    color: var(--text-light);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.btn-primary:hover {
+    background-color: #0b3e7d;
+}
+
+.btn-accent {
+    background-color: var(--accent-color);
+    color: var(--text-light);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.btn-accent:hover {
+    background-color: #c71f25;
+}
+
+/* Basic styles for the table and buttons */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+.action-btns button {
+    margin-right: 5px;
+}
+
+/* Styles for the edit form */
+.edit-form {
+    display: none;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+    max-height: 0;
+    opacity: 0;
+}
+.edit-form.active {
+    display: block;
+    max-height: 200px;
+    opacity: 1;
+}
+.edit-form input {
+    margin: 5px 0;
+    padding: 8px;
+    width: calc(100% - 16px);
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+.edit-form button {
+    margin-top: 10px;
+}

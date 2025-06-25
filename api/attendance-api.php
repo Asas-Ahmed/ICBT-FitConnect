@@ -232,7 +232,7 @@ try {
                         </div>
                     </div>
                     <div class="p-6">
-                        <form method="GET" action="manage_attendance.php">
+                        <form method="GET" action="">
                             <div class="space-y-4">
                                 <div class="space-y-2">
                                     <label for="date" class="block text-sm font-medium text-gray-700">
@@ -293,7 +293,7 @@ try {
                                 <h3 class="font-medium text-gray-800 mb-3 flex items-center">
                                     <i class="fas fa-keyboard mr-2 text-purple-500"></i>Manual Check-in
                                 </h3>
-                                <form method="POST" action="manage_attendance.php">
+                                <form method="POST" action="">
                                     <input type="hidden" name="action" value="checkin">
                                     <div class="space-y-3">
                                         <div class="space-y-1">
@@ -505,7 +505,7 @@ try {
                     </div>
                 </div>
                 <div class="p-6">
-                    <form method="POST" action="manage_attendance.php">
+                    <form method="POST" action="">
                         <input type="hidden" name="action" value="update">
                         <input type="hidden" name="attendance_id" id="edit_attendance_id">
                         
@@ -540,23 +540,21 @@ try {
         <!-- QR Scanner Modal -->
         <div id="qrScannerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
             <div class="bg-white rounded-xl card-shadow max-w-md w-full mx-4">
-                <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center space-x-3">
-                            <i class="fas fa-qrcode text-xl"></i>
-                            <h2 class="text-xl font-semibold">QR Code Scanner</h2>
-                        </div>
+                <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-qrcode text-xl"></i>
+                        <h2 class="text-xl font-semibold">QR Code Scanner</h2>
+                    </div>
                         <button onclick="closeQRScanner()" class="text-white hover:bg-white hover:bg-opacity-20 p-2 rounded-lg">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
-                </div>
-                <div class="p-6">
-                    <div id="qr-reader" class="qr-scanner">
-                        <i class="fas fa-qrcode text-4xl text-gray-400 mb-3"></i>
-                        <p class="text-gray-500">Scanner loading...</p>
-                    </div>
-                    <div id="qr-result" class="mt-4 text-center"></div>
+                    <div class="p-6">
+                        <div id="qr-reader" class="qr-scanner">
+                            <i class="fas fa-qrcode text-4xl text-gray-400 mb-3"></i>
+                            <p class="text-gray-500">Scanner loading...</p>
+                        </div>
+                    <div id="qr-result" class="mt-4 text-center font-medium"></div>
                 </div>
             </div>
         </div>
@@ -572,6 +570,7 @@ try {
     <script src="../assets/js/api/attendance-api.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.4/dist/html5-qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
     <script>
         // Show success/error messages (if passed from PHP)
@@ -649,5 +648,90 @@ try {
             }
         });
     </script>
+
+    <script>
+        let html5QrcodeScanner;
+
+        function openQRScanner() {
+            document.getElementById('qrScannerModal').classList.remove('hidden');
+
+            const qrReader = document.getElementById('qr-reader');
+            const qrResult = document.getElementById('qr-result');
+
+            // Clear previous results
+            qrResult.innerText = "";
+            qrReader.innerHTML = "";
+
+            // Initialize html5-qrcode scanner
+            html5QrcodeScanner = new Html5Qrcode("qr-reader");
+
+            const config = { fps: 10, qrbox: 250 };
+
+            html5QrcodeScanner.start(
+            { facingMode: "environment" },
+            config,
+            qrCodeMessage => {
+                // qrCodeMessage is the scanned content
+
+                // Show result
+                qrResult.innerText = `Scanned: ${qrCodeMessage}`;
+
+                // Stop scanning after success
+                html5QrcodeScanner.stop().then(() => {
+                console.log("QR scanning stopped.");
+                }).catch(err => {
+                console.error("Failed to stop scanning:", err);
+                });
+
+                // Optional: send the scanned user_id to backend to register check-in
+                // Example assuming qrCodeMessage = "user_id=3"
+                if(qrCodeMessage.startsWith("user_id=")){
+                let userId = qrCodeMessage.split("=")[1];
+                checkInMember(userId);
+                } else {
+                alert("Invalid QR code content");
+                }
+            },
+            errorMessage => {
+                // parse errors, if you want to display them
+                // console.warn(`QR error: ${errorMessage}`);
+            }
+            ).catch(err => {
+            qrResult.innerText = "Unable to start scanning: " + err;
+            });
+        }
+
+        function closeQRScanner() {
+            document.getElementById('qrScannerModal').classList.add('hidden');
+            if (html5QrcodeScanner) {
+            html5QrcodeScanner.stop().catch(() => {
+                // ignore stop errors on close
+            });
+            }
+        }
+
+        // Example function to call your backend API for check-in
+        function checkInMember(userId) {
+            fetch('check_in.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId })
+            })
+            .then(response => response.json())
+            .then(data => {
+            if(data.success) {
+                alert("Check-in successful!");
+            } else {
+                alert("Check-in failed: " + data.message);
+            }
+            })
+            .catch(() => {
+            alert("Error connecting to server.");
+            })
+            .finally(() => {
+            closeQRScanner();
+            });
+        }
+        </script>
 </body>
 </html>

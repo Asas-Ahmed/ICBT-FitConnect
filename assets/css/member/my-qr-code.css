@@ -1,0 +1,462 @@
+/*
+ * General Styles & Variables
+*/
+:root {
+    --primary-color: #cd5a5a;
+    --secondary-color: #e22b2b;
+    --accent-color: #008dd4;
+    --text-color: #e0e0e0;
+    --background-dark: #121212;
+    --card-background: #1e1e1e;
+    --sidebar-background: #1a1a1a;
+    --border-radius-lg: 15px;
+    --border-radius-md: 10px;
+    --transition-speed: 0.3s;
+    --transition-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    scroll-behavior: smooth;
+    background: var(--background-dark);
+    overflow-x: hidden;
+    color: var(--text-color);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    box-sizing: border-box;
+}
+
+/*
+ * Main Layout
+*/
+main {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin-left: 100px;
+    padding: 20px;
+    box-sizing: border-box;
+    transition: all var(--transition-speed) var(--transition-ease);
+}
+
+/*
+ * Sidebar Navigation
+*/
+.sidenav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 100px;
+    background-color: var(--sidebar-background);
+    color: var(--text-color);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    overflow-y: auto;
+    z-index: 999;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.4);
+    transition: width var(--transition-speed) var(--transition-ease);
+}
+
+.sidenav:hover {
+    width: 200px;
+}
+
+.sidenav::-webkit-scrollbar {
+    width: 8px;
+}
+.sidenav::-webkit-scrollbar-thumb {
+    background-color: var(--primary-color);
+    border-radius: var(--border-radius-md);
+    border: 2px solid var(--sidebar-background);
+}
+.sidenav::-webkit-scrollbar-thumb:hover {
+    background-color: var(--secondary-color);
+}
+.sidenav::-webkit-scrollbar-track {
+    background-color: #222;
+}
+
+.member-links,
+.trainer-links,
+.admin-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 100px 0 100px 0;
+    gap: 20px;
+}
+.member-links a,
+.trainer-links a,
+.admin-links a {
+    text-decoration: none;
+    color: var(--text-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+    border-radius: var(--border-radius-md);
+    transition: all var(--transition-speed) var(--transition-ease);
+    width: 80%;
+    position: relative;
+}
+
+.member-links a i,
+.trainer-links a i,
+.admin-links a i {
+    font-size: 28px;
+    margin-bottom: 8px;
+    color: var(--accent-color);
+    transition: transform var(--transition-speed) var(--transition-ease);
+}
+
+.member-links a span,
+.trainer-links a span,
+.admin-links a span {
+    font-size: 14px;
+    text-align: center;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: opacity var(--transition-speed) var(--transition-ease), transform var(--transition-speed) var(--transition-ease);
+}
+
+.sidenav:hover .member-links a span,
+.sidenav:hover .trainer-links a span,
+.sidenav:hover .admin-links a span {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.member-links a:hover,
+.trainer-links a:hover,
+.admin-links a:hover {
+    color: var(--primary-color);
+    background-color: rgba(var(--primary-color), 0.1);
+    transform: scale(1.05);
+}
+
+.member-links a:hover i,
+.trainer-links a:hover i,
+.admin-links a:hover i {
+    transform: scale(1.1);
+    color: var(--primary-color);
+}
+
+.member-links a.active,
+.trainer-links a.active,
+.admin-links a.active {
+    background-color: var(--primary-color);
+    color: white;
+    font-weight: bold;
+    border-radius: var(--border-radius-md);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.member-links a.active i,
+.trainer-links a.active i,
+.admin-links a.active i {
+    color: white;
+}
+
+.member-links a::after,
+.trainer-links a::after,
+.admin-links a::after {
+    content: '';
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--accent-color);
+    transition: width var(--transition-speed) var(--transition-ease), left var(--transition-speed) var(--transition-ease);
+}
+
+.member-links a:hover::after,
+.trainer-links a:hover::after,
+.admin-links a:hover::after {
+    width: 80%;
+    left: 10%;
+}
+
+/*
+ * QR Code Page Content Wrapper
+*/
+.qr-page-content-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    flex-grow: 1;
+}
+
+/*
+ * General Content Styling
+*/
+h1, h2, p {
+    text-indent: 0 !important;
+    color: var(--text-color);
+}
+
+h1 {
+    font-size: 2.8em;
+    margin-bottom: 15px;
+    color: var(--primary-color);
+    text-shadow: 0 0 8px rgba(var(--primary-color), 0.6);
+    animation: fadeInDown 0.8s var(--transition-ease) forwards;
+}
+
+h2 {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+    color: var(--primary-color);
+    text-shadow: 0 0 5px rgba(var(--primary-color), 0.5);
+    animation: fadeInDown 0.8s var(--transition-ease) forwards;
+}
+
+p {
+    margin-top: 5px;
+    font-size: 1.1em;
+    color: var(--text-color);
+    animation: fadeIn 1s var(--transition-ease) forwards;
+    animation-delay: 0.2s;
+}
+
+.member-dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-top: 40px;
+}
+
+/*
+ * Card Styles
+*/
+.qr-card, .card {
+    background: var(--card-background);
+    padding: 25px;
+    border-radius: var(--border-radius-lg);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    transition: all 0.4s var(--transition-ease);
+    border: 1px solid rgba(var(--accent-color), 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.qr-card:hover, .card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+    border-color: var(--primary-color);
+}
+
+.qr-card::before, .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, rgba(var(--primary-color), 0.1), transparent 70%);
+    opacity: 0;
+    transform: scale(0);
+    transition: all 0.5s var(--transition-ease);
+    z-index: 0;
+}
+
+.qr-card:hover::before, .card:hover::before {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.qr-card i, .card i {
+    font-size: 3.5em;
+    margin-bottom: 20px;
+    transition: transform 0.3s var(--transition-ease), color 0.3s var(--transition-ease);
+    position: relative;
+    z-index: 1;
+}
+
+.qr-card h3, .card h3 {
+    font-size: 1.8em;
+    margin-bottom: 10px;
+    color: white;
+    position: relative;
+    z-index: 1;
+}
+
+.qr-card p, .card p {
+    font-size: 0.95em;
+    color: #a0a0a0;
+    margin-bottom: 25px;
+    position: relative;
+    z-index: 1;
+}
+
+.qr-card a, .card a {
+    display: inline-block;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 12px 25px;
+    border-radius: var(--border-radius-md);
+    text-decoration: none;
+    font-weight: bold;
+    transition: background-color 0.3s var(--transition-ease), transform 0.3s var(--transition-ease);
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.qr-card a:hover, .card a:hover {
+    background-color: var(--secondary-color);
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.qr-card a::after, .card a::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    opacity: 0;
+    transform: scale(0) translate(-50%, -50%);
+    transition: transform 0.5s ease-out, opacity 0.5s ease-out;
+}
+
+.qr-card a:active::after, .card a:active::after {
+    transform: scale(30) translate(-50%, -50%);
+    opacity: 1;
+    transition: 0s;
+}
+
+/*
+ * QR Code Specific Styles
+*/
+.qr-code {
+    display: block;
+    margin: 20px auto;
+    background: var(--card-background);
+    padding: 15px;
+    border-radius: var(--border-radius-lg);
+    box-shadow: 0 0 10px rgba(255,255,255,0.2);
+}
+
+.qr-code img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+/*
+ * Icon Color Overrides
+*/
+.qr-card .fa-qrcode { color: var(--accent-color); }
+.card .fa-dumbbell { color: #ff6b6b; }
+.card .fa-user-check { color: #6aed6a; }
+.card .fa-apple-alt { color: #ffd166; }
+.card .fa-chart-line { color: #a28de6; }
+.card .fa-credit-card { color: #5cb8e6; }
+.card .fa-medal { color: #ffda79; }
+.card .fa-headset { color: #ff8c6b; }
+
+/*
+ * Keyframe Animations
+*/
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideInFromLeft {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/*
+ * Responsive Adjustments
+*/
+@media (max-width: 768px) {
+    main {
+        margin-left: 60px;
+        padding: 15px;
+    }
+
+    .sidenav {
+        width: 60px;
+        padding: 10px 0;
+    }
+
+    .sidenav:hover {
+        width: 150px;
+    }
+
+    .member-links a span,
+    .trainer-links a span,
+    .admin-links a span {
+        font-size: 10px;
+    }
+
+    .member-links,
+    .trainer-links,
+    .admin-links {
+        margin: 50px 0;
+    }
+
+    .qr-card, .card {
+        padding: 20px;
+    }
+
+    .qr-card i, .card i {
+        font-size: 3em;
+    }
+
+    .qr-card h3, .card h3 {
+        font-size: 1.5em;
+    }
+}
+
+@media (max-width: 480px) {
+    .member-dashboard {
+        grid-template-columns: 1fr;
+    }
+    h2 {
+        font-size: 2em;
+    }
+    h1 {
+        font-size: 2em;
+    }
+}

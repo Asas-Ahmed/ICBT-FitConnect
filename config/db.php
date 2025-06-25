@@ -39,3 +39,5 @@ try {
     // Show a user-friendly message
     die("Sorry, we are experiencing technical issues. Please try again later.");
 }
+
+return $pdo;
